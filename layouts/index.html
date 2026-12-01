@@ -21,7 +21,14 @@
       <footer class="entry-footer">
         {{- partial "post_meta.html" . -}}
       </footer>
-      <a class="entry-link" href="{{ .Permalink }}"></a>
+      <a class="entry-link" href="{{ .Permalink }}" aria-label="{{ .Title | plainify }}"></a>
+      {{- with (.GetTerms "tags" | first 3) }}
+        <ul class="post-tags" aria-label="تگ‌ها">
+          {{- range . }}
+            <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
+          {{- end }}
+        </ul>
+      {{- end }}
     </article>
   {{- end }}
 
