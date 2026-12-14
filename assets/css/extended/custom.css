@@ -166,3 +166,32 @@ body {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
+
+/* Keep the gallery post's listening links and navigation easy to scan in RTL. */
+.post-single:has(.photo-gallery) .post-content a:is([href^="https://soundcloud.com/"], [href^="https://www.youtube.com/"]) {
+  color: light-dark(#a34817, #ffab73);
+}
+
+.post-single:has(.photo-gallery) .post-content p:has(> a[href^="https://www.youtube.com/watch"]) {
+  direction: ltr;
+  text-align: start;
+}
+
+.post-single:has(.photo-gallery) .paginav {
+  background: transparent;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  padding-block-start: 0.5rem;
+  line-height: 1.65;
+}
+
+.post-single:has(.photo-gallery) .paginav a {
+  padding: 0.5rem;
+  gap: 0.2rem;
+  font-size: 1rem;
+}
+
+.post-single:has(.photo-gallery) .paginav .title {
+  letter-spacing: normal;
+}
