@@ -168,10 +168,6 @@ body {
 }
 
 /* Keep the gallery post's listening links and navigation easy to scan in RTL. */
-.post-single:has(.photo-gallery) .post-content a:is([href^="https://soundcloud.com/"], [href^="https://www.youtube.com/"]) {
-  color: light-dark(#a34817, #ffab73);
-}
-
 .post-single:has(.photo-gallery) .post-content p:has(> a[href^="https://www.youtube.com/watch"]) {
   direction: ltr;
   text-align: start;
