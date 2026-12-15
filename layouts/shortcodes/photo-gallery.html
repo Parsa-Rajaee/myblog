@@ -18,32 +18,38 @@
     {{ end }}
   </div>
   <dialog aria-label="{{ if $video }}نمایش ویدیوها{{ else }}نمایش عکس‌ها{{ end }}">
-    <button type="button" data-close autofocus>بستن</button>
+    <div class="gallery-toolbar">
+      <span aria-live="polite"></span>
+      <button type="button" data-close autofocus>بستن ×</button>
+    </div>
     {{ if $video }}
       <video controls playsinline preload="metadata" aria-label="پخش ویدیو"></video>
-      <p class="current-caption"></p>
     {{ else }}
       <img class="gallery-full" alt="">
     {{ end }}
+    <div class="current-caption" aria-live="polite"></div>
     <div class="gallery-controls">
-      <button type="button" data-prev>قبلی</button>
-      <span aria-live="polite"></span>
-      <button type="button" data-next>بعدی</button>
+      <button type="button" data-prev>→ قبلی</button>
+      <button type="button" data-next>بعدی ←</button>
     </div>
   </dialog>
 <style>
-.photo-gallery-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(135px,44%),1fr)); gap:.5rem; }
+.photo-gallery-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(135px,44%),1fr)); gap:.5rem; margin-block-end:1.5rem; }
 .photo-gallery-grid a { background:#161616; border-radius:.4rem; overflow:hidden; box-shadow:none; }
 .photo-gallery-grid a img { width:100%; height:auto; aspect-ratio:4/3; object-fit:contain; margin:0; display:block; }
-.photo-gallery dialog { margin:auto; padding:1rem; width:min(52rem,94vw); max-height:95dvh; overflow:auto; background:#181818; color:white; border:0; border-radius:.65rem; }
+.photo-gallery dialog { margin:auto; padding:.5rem 1rem 1rem; width:min(52rem,94vw); max-height:95dvh; overflow:auto; background:var(--theme); color:var(--primary); border:0; border-radius:.65rem; }
 .photo-gallery dialog::backdrop { background:rgb(0 0 0 / .85); }
 .gallery-clip { position:relative; color:white; }
 .gallery-clip::before { content:"▶"; position:absolute; top:.5rem; right:.5rem; padding:.25rem .6rem; border-radius:1rem; background:#171717df; color:white; }
 .clip-caption { display:block; padding:.5rem .75rem; color:var(--content); background:var(--theme); }
-.photo-gallery dialog video, .photo-gallery dialog img { display:block; width:100%; height:min(65dvh,42rem); object-fit:contain; margin:.5rem auto; }
-.photo-gallery button { cursor:pointer; background:#333; color:white; border-radius:.3rem; min-height:44px; padding:.25rem 1rem; }
+.photo-gallery dialog video, .photo-gallery dialog img { display:block; width:100%; height:clamp(7rem,95dvh - 12rem,40rem); object-fit:contain; margin:.25rem auto; }
+.photo-gallery .current-caption { text-align:center; font-size:1rem; margin-block:.5rem; }
+.photo-gallery button { cursor:pointer; color:inherit; font:inherit; border-radius:.5rem; min-height:44px; padding:.25rem .75rem; }
 .photo-gallery button:disabled { opacity:.45; cursor:default; }
-.gallery-controls { display:flex; align-items:center; justify-content:space-between; }
+.gallery-toolbar, .gallery-controls { display:flex; align-items:center; justify-content:space-between; font-size:.95rem; gap:.75rem; }
+.gallery-toolbar span { color:var(--secondary); }
+.gallery-controls button { flex:1; background:var(--code-bg); }
+.photo-gallery button:enabled:hover { background:var(--border); }
 </style>
 <script>
 (() => {
@@ -67,12 +73,12 @@
       video.pause();
       video.poster = item.querySelector('img').src;
       video.src = item.href;
-      dialog.querySelector('.current-caption').textContent = item.textContent.trim();
     } else {
       image.src = item.href;
       image.alt = item.querySelector('img').alt;
     }
-    dialog.querySelector('span').textContent = number.format(index + 1) + ' از ' + number.format(items.length);
+    dialog.querySelector('.current-caption').textContent = video ? item.textContent.trim() : image.alt;
+    dialog.querySelector('.gallery-toolbar span').textContent = number.format(index + 1) + ' از ' + number.format(items.length);
     prev.disabled = index === 0;
     next.disabled = index === items.length - 1;
   }
