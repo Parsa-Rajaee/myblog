@@ -84,7 +84,7 @@ body:has(.post-grid) .header-nav {
 }
 
 .home-field-socials .social-icons svg {
-  inline-size: 34%;
+  inline-size: min(62%, 1.5rem);
   block-size: auto;
 }
 

@@ -168,7 +168,7 @@ function buildPermutationTable(random) {
 
     // The D reference uses fixed landmarks; the CSS scales its live links with the print.
     const icons = [[319, 172], [355, 172], [391, 172]];
-    const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 9);
+    const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 11.5);
 
     function value(x, y) {
       let out = 0, lacuna = 1, opacity = 1;
