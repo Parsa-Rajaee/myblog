@@ -239,7 +239,7 @@ body:has(.post-grid) .header-nav {
 /* Neutral reading surfaces with the approved electric accents. */
 :root, :root body {
   --field-paper: #FFFFFF;
-  --field-base: #F3F1F7;
+  --field-base: #1E1E24;
   --field-ink: #C21D6C;
   --field-ink-opacity: .18;
   --card-text: #121212;
