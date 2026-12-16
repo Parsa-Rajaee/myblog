@@ -239,13 +239,13 @@ body:has(.post-grid) .header-nav {
 /* Neutral reading surfaces with the approved electric accents. */
 :root, :root body {
   --field-paper: #FFFFFF;
-  --field-base: #1E1E24;
-  --field-ink: #C21D6C;
+  --field-base: #F3F1F7;
+  --field-ink: #121212;
   --field-ink-opacity: .18;
   --card-text: #121212;
   --card-fill: #F3F1F7;
   --card-accent: #7109B6;
-  --field-social-ink: #4360ED;
+  --field-social-ink: #C21D6C;
   --field-secondary-accent: #4360ED;
   --field-electric-accent: #C21D6C;
   --theme: var(--field-paper);
@@ -258,12 +258,12 @@ body:has(.post-grid) .header-nav {
 :root[data-theme="dark"], :root[data-theme="dark"] body {
   --field-paper: #121212;
   --field-base: #1E1E24;
-  --field-ink: #F62485;
+  --field-ink: #F3F1F7;
   --field-ink-opacity: .18;
   --card-text: #F3F1F7;
   --card-fill: #1E1E24;
   --card-accent: #A78BFA;
-  --field-social-ink: #A78BFA;
+  --field-social-ink: #F62485;
   --field-secondary-accent: #4CC8EF;
   --field-electric-accent: #F62485;
   --theme: var(--field-paper);
@@ -274,7 +274,7 @@ body:has(.post-grid) .header-nav {
 }
 
 @media screen and (forced-colors: none) {
-  .home-field-socials .social-icons a:is(:hover, :focus-visible) { color: var(--field-electric-accent); }
+  .home-field-socials .social-icons a:is(:hover, :focus-visible) { color: var(--field-secondary-accent); }
   .post-grid .entry-link:hover,
   .post-single .post-content a:not(.anchor):hover { text-decoration-color: var(--field-electric-accent); }
   :root .post-tags a::before { color: var(--field-secondary-accent); }
