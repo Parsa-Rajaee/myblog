@@ -186,7 +186,7 @@ body:has(.post-grid) .header-nav {
 }
 
 .post-grid a:is(:hover, :focus-visible) {
-  text-decoration: underline 2px var(--card-accent);
+  text-decoration: underline 2px var(--field-electric-accent);
   text-underline-offset: .3em;
   background: none;
 }
@@ -245,7 +245,7 @@ body:has(.post-grid) .header-nav {
   --card-text: #121212;
   --card-fill: #F3F1F7;
   --card-accent: #7109B6;
-  --field-social-ink: #C21D6C;
+  --field-social-ink: #121212;
   --field-secondary-accent: #4360ED;
   --field-electric-accent: #C21D6C;
   --theme: var(--field-paper);
@@ -263,7 +263,7 @@ body:has(.post-grid) .header-nav {
   --card-text: #F3F1F7;
   --card-fill: #1E1E24;
   --card-accent: #A78BFA;
-  --field-social-ink: #F62485;
+  --field-social-ink: #F3F1F7;
   --field-secondary-accent: #4CC8EF;
   --field-electric-accent: #F62485;
   --theme: var(--field-paper);
@@ -274,8 +274,8 @@ body:has(.post-grid) .header-nav {
 }
 
 @media screen and (forced-colors: none) {
-  .home-field-socials .social-icons a:is(:hover, :focus-visible) { color: var(--field-secondary-accent); }
-  .post-grid .entry-link:hover,
-  .post-single .post-content a:not(.anchor):hover { text-decoration-color: var(--field-electric-accent); }
+  :root .menu .active,
+  :root .post-single .post-content a:not(.anchor),
+  :root .post-single .related-posts a { text-decoration-color: var(--field-electric-accent); }
   :root .post-tags a::before { color: var(--field-secondary-accent); }
 }
