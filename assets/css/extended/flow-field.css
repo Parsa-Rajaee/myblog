@@ -85,6 +85,8 @@ body:has(.home-field) .header #menu {
 }
 
 .home-field-menu a {
+  position: relative;
+  isolation: isolate;
   font-size: clamp(.85rem, 2.8vw, 1rem);
   font-weight: 650;
   white-space: nowrap;
@@ -154,7 +156,7 @@ body:has(.home-field) .header #menu {
 }
 
 /* Cut the corners of the fill only, leaving keyboard focus rings intact. */
-.post-grid .post-entry::before, #field-curves {
+.post-grid .post-entry::before, .home-field-menu a::before, #field-curves {
   --cut: transparent calc(var(--card-corner) - 1px), black var(--card-corner);
   mask-image: radial-gradient(circle at top left, var(--cut)),
     radial-gradient(circle at top right, var(--cut)),
@@ -163,12 +165,13 @@ body:has(.home-field) .header #menu {
   mask-composite: intersect;
 }
 
-.post-grid .post-entry::before {
+.post-grid .post-entry::before, .home-field-menu a::before {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--card-fill);
   z-index: -1;
+  pointer-events: none;
 }
 
 .post-grid .entry-header h2 {
@@ -281,7 +284,7 @@ body:has(.home-field) .header #menu {
 @media print, (forced-colors: active) {
   body, :root body.list { background: var(--theme); }
   .post-grid .post-entry { color: var(--primary); }
-  .post-grid .post-entry::before, #field-curves { display: none; }
+  .post-grid .post-entry::before, .home-field-menu a::before, #field-curves { display: none; }
   .home-field-controls a { color: LinkText; }
   .home-field-controls { margin-block: 0; }
   .home-posts-title { color: var(--primary); }
