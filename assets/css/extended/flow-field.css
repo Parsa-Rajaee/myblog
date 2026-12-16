@@ -49,19 +49,18 @@ body:has(.home-field) .header #menu {
 }
 
 .home-field-controls {
+  --field-nav-inset: clamp(.75rem, 4vw, 2.5rem);
   place-self: start right;
   z-index: 1;
-  max-inline-size: calc(100% - 1.5rem);
+  inline-size: min(18rem, calc(100% - var(--field-nav-inset) - var(--field-nav-inset)));
   margin-block-start: clamp(.85rem, 3vw, 2rem);
-  margin-right: clamp(.75rem, 4vw, 2.5rem);
+  margin-right: var(--field-nav-inset);
 }
 
 .home-field-menu {
   display: grid;
-  grid-template-columns: var(--post-grid-columns);
-  gap: var(--post-grid-gap);
-  inline-size: clamp(8.5rem, 24vw, 10.5rem);
-  max-inline-size: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.35rem, 1.6vw, .65rem);
 }
 
 .home-field-socials .social-icons {
