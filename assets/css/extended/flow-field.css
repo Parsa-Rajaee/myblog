@@ -26,8 +26,8 @@ body, :root body.list {
 /* Keep the homepage introduction and postcards aligned. */
 .main:has(> .post-grid),
 body:has(.post-grid) .header-nav {
-  --page-margin: max(15vw - 4rem, clamp(1.25rem, 1.24rem + .31vw, 1.5rem));
-  max-width: min(72rem, 100% - 2 * var(--page-margin));
+  --page-margin: clamp(1.25rem, 1.24rem + .31vw, 1.5rem);
+  max-width: min(var(--main-width), 100% - 2 * var(--page-margin));
   padding-inline: 0;
 }
 
@@ -62,8 +62,8 @@ body:has(.post-grid) .header-nav {
 
 .post-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: var(--card-gap);
+  grid-template-columns: minmax(0, 1fr);
+  gap: min(var(--card-gap), 1.5rem);
 }
 
 .post-grid .post-entry {
@@ -170,33 +170,8 @@ body:has(.post-grid) .header-nav {
   background: none;
 }
 
-@media (min-width: 484px) and (width < 64rem) {
-  .post-grid .post-entry:first-child {
-    grid-column: span 2;
-  }
-
-  .post-grid .post-entry:first-child h2 {
-    font-size: clamp(1.55rem, 1.1rem + 1.1vw, 2.125rem);
-  }
-
-  .post-grid .post-entry:first-child .entry-content {
-    max-width: 24rem;
-    -webkit-line-clamp: 4;
-  }
-}
-
-/* Restore PaperMod's single reading column on desktop. */
-@media (min-width: 64rem) {
-  .main:has(> .post-grid),
-  body:has(.post-grid) .header-nav {
-    max-width: var(--main-width);
-  }
-
-  .post-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--gap);
-  }
-
+/* Only the layout inside each postcard changes on wider screens. */
+@media (min-width: 48rem) {
   .post-grid .post-entry {
     min-height: 0;
     flex-flow: row wrap;
