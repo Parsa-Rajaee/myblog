@@ -81,7 +81,7 @@ body:has(.post-grid) .header-nav {
 }
 
 /* Cut the corners of the fill only, leaving keyboard focus rings intact. */
-.post-grid .post-entry::before, .post-single::before, #field-curves {
+.post-grid .post-entry::before, #field-curves {
   --cut: transparent calc(var(--card-corner) - 1px), black var(--card-corner);
   mask-image: radial-gradient(circle at top left, var(--cut)),
     radial-gradient(circle at top right, var(--cut)),
