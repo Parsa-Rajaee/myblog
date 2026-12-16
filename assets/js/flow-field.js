@@ -166,9 +166,16 @@ function buildPermutationTable(random) {
     ctx.lineWidth = 1;
     ctx.lineCap = ctx.lineJoin = 'round';
 
-    // The D reference uses fixed landmarks; the CSS scales its live links with the print.
-    const icons = [[319, 172], [355, 172], [391, 172]];
-    const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 11.5);
+    // Follow the icon centres if the row needs extra room on a narrow phone.
+    const box = canvas.getBoundingClientRect();
+    const marks = [...canvas.parentElement.querySelectorAll('.home-field-socials svg')];
+    const icons = marks.map(mark => {
+      const r = mark.getBoundingClientRect();
+      return [(r.left + r.width / 2 - box.left) * W / box.width,
+        (r.top + r.height / 2 - box.top) * H / box.height];
+    });
+    const radius = Math.max(11.5, 14.5 * W / box.width);
+    const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < radius);
 
     function value(x, y) {
       let out = 0, lacuna = 1, opacity = 1;

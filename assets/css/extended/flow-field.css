@@ -50,14 +50,14 @@ body:has(.post-grid) .header-nav {
   pointer-events: none;
 }
 
-/* Option D uses a 440 by 218 canvas. This grid centres the three links
-   at (319,172), (355,172) and (391,172) on that print. */
+/* Centre the links at Option D’s icon cluster, widening the row only
+   when needed to keep the 26px icons separate on narrow screens. */
 .home-field-socials {
   position: absolute;
-  left: 68.4090909%;
+  left: 80.6818182%;
   top: 78.8990826%;
-  width: 24.5454545%;
-  transform: translateY(-50%);
+  width: max(24.5454545%, 90px);
+  transform: translate(-50%, -50%);
   z-index: 1;
   direction: ltr;
 }
@@ -84,8 +84,8 @@ body:has(.post-grid) .header-nav {
 }
 
 .home-field-socials .social-icons svg {
-  inline-size: min(62%, 1.5rem);
-  block-size: auto;
+  inline-size: 26px;
+  block-size: 26px;
 }
 
 .home-posts-title {
