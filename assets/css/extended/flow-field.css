@@ -239,40 +239,40 @@ body:has(.post-grid) .header-nav {
 /* Neutral reading surfaces with the approved electric accents. */
 :root, :root body {
   --field-paper: #FFFFFF;
-  --field-base: #4cc8ef;
-  --field-ink: #7109B6;
+  --field-base: #F3F1F7;
+  --field-ink: #4360ED;
   --card-text: #121212;
-  --card-fill: #f3f1f7;
-  --card-accent: #7109b6;
-  --field-social-ink: #121212;
-  --field-secondary-accent: #4360ed;
-  --field-electric-accent: #c21d6c;
+  --card-fill: #F3F1F7;
+  --card-accent: #7109B6;
+  --field-social-ink: #7109B6;
+  --field-secondary-accent: #4360ED;
+  --field-electric-accent: #C21D6C;
   --theme: var(--field-paper);
   --primary: var(--card-text);
   --content: var(--card-text);
-  --entry: #f3f1f7;
-  --tertiary: #f3f1f7;
+  --entry: #F3F1F7;
+  --tertiary: #F3F1F7;
 }
 
 :root[data-theme="dark"], :root[data-theme="dark"] body {
   --field-paper: #121212;
-  --field-base: #4cc8ef;
-  --field-ink: #121212;
+  --field-base: #1E1E24;
+  --field-ink: #A78BFA;
   --card-text: #F3F1F7;
-  --card-fill: #1e1e24;
-  --card-accent: #a78bfa;
-  --field-social-ink: #121212;
-  --field-secondary-accent: #4cc8ef;
-  --field-electric-accent: #f62485;
+  --card-fill: #1E1E24;
+  --card-accent: #A78BFA;
+  --field-social-ink: #4CC8EF;
+  --field-secondary-accent: #4CC8EF;
+  --field-electric-accent: #F62485;
   --theme: var(--field-paper);
   --primary: var(--card-text);
   --content: var(--card-text);
-  --entry: #1e1e24;
-  --tertiary: #1e1e24;
+  --entry: #1E1E24;
+  --tertiary: #1E1E24;
 }
 
 @media screen and (forced-colors: none) {
-  .home-field-socials a:hover { color: var(--field-electric-accent); }
+  .home-field-socials .social-icons a:is(:hover, :focus-visible) { color: var(--field-electric-accent); }
   .post-grid .entry-link:hover,
   .post-single .post-content a:not(.anchor):hover { text-decoration-color: var(--field-electric-accent); }
   :root .post-tags a::before { color: var(--field-secondary-accent); }
