@@ -1,28 +1,88 @@
+/* The paper and canvas colors from Charlotte Dann's Magical vector fields. */
+:root {
+  --field-paper: hsl(160 5% 96%);
+  --field-base: hsl(182 23% 73%);
+  --field-ink: hsl(208 35% 42%);
+  --field-arrow: white;
+}
+
+[data-theme="dark"] {
+  --field-paper: hsl(210 10% 6%);
+  --field-base: hsl(188 33% 37%);
+  --field-ink: hsl(210 7% 3%);
+  --field-arrow: hsl(166 67% 68%);
+}
+
+body, :root body.list {
+  background: var(--field-paper) url("/images/field-paper.svg");
+}
+
+#flow-field, .field-pair canvas {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
 #flow-field {
   position: fixed;
   inset: 0;
-  width: 100%;
   height: 100%;
+  height: 100lvh;
   z-index: -1;
-  pointer-events: none;
-  opacity: .46;
-  /* Fade the linework out at the edges of the reading column. */
-  --page-edge: max(4%, (100% - var(--main-width)) / 2);
+  /* Keep the colored washes outside the text column. */
+  --edge: max(4%, (100% - var(--main-width)) / 2);
   mask-image:
-    linear-gradient(to right, black, transparent var(--page-edge)),
-    linear-gradient(to left, black, transparent var(--page-edge)),
-    linear-gradient(to bottom, rgb(0 0 0 / 32%), transparent 12rem);
+    linear-gradient(to right, #0009, transparent var(--edge)),
+    linear-gradient(to left, #0009, transparent var(--edge)),
+    linear-gradient(#0002, transparent 9rem);
 }
 
-/* Leave a little more ink in the open space beside the RTL introduction. */
-body:has(.home-info) #flow-field {
-  mask-image: linear-gradient(105deg, black 5%, rgb(0 0 0 / 22%) 62%, #0009);
+.home-field {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--gap);
+  margin-bottom: calc(var(--gap) * 2);
 }
 
-[data-theme="dark"] #flow-field {
-  filter: brightness(1.55);
+.home-field .home-info {
+  min-height: 0;
+  margin: 0;
 }
 
-@media print, (forced-colors: active) {
-  #flow-field { display: none; }
+.field-pair {
+  display: grid;
+  gap: 14px;
+}
+
+.field-pair canvas {
+  aspect-ratio: 2 / 1;
+  height: auto;
+  background: var(--field-base);
+  /* Circular cuts at the four corners of each print. */
+  --cut: transparent 10px, black 11px;
+  mask-image: radial-gradient(circle at top left, var(--cut)),
+    radial-gradient(circle at top right, var(--cut)),
+    radial-gradient(circle at bottom left, var(--cut)),
+    radial-gradient(circle at bottom right, var(--cut));
+  mask-composite: intersect;
+}
+
+@media (max-width: 700px) {
+  #flow-field { opacity: .17; }
+
+  .home-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .field-pair {
+    grid-row: 1;
+  }
+}
+
+@media print, (forced-colors: active), (scripting: none) {
+  body, :root body.list { background: var(--theme); }
+  #flow-field, .field-pair { display: none; }
+  .home-field { display: block; }
 }

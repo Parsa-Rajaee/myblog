@@ -3,7 +3,13 @@
   {{- if site.Params.profileMode.enabled }}
     {{- partial "index_profile.html" . }}
   {{- else }}
-    {{- partial "home_info.html" . }}
+    <div class="home-field">
+      {{- partial "home_info.html" . }}
+      <div class="field-pair" aria-hidden="true">
+        <canvas id="field-arrows"></canvas>
+        <canvas id="field-curves"></canvas>
+      </div>
+    </div>
   {{- end }}
 
   {{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
