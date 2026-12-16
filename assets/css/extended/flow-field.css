@@ -256,7 +256,7 @@ body:has(.post-grid) .header-nav {
 /* Neutral reading surfaces with the approved electric accents. */
 :root, :root body {
   --field-paper: #fff;
-  --field-base: color-mix(in srgb, #7109b6 23%, #f3f1f7);
+  --field-base: #4cc8ef;
   --field-ink: color-mix(in srgb, #7109b6 70%, #141024);
   --card-fill: #f3f1f7;
   --card-accent: #7109b6;
@@ -270,11 +270,11 @@ body:has(.post-grid) .header-nav {
 
 :root[data-theme="dark"], :root[data-theme="dark"] body {
   --field-paper: #121212;
-  --field-base: color-mix(in srgb, #a78bfa 53%, #1e1e24);
+  --field-base: #4cc8ef;
   --field-ink: color-mix(in srgb, #121212 87%, #4cc8ef);
   --card-fill: #1e1e24;
   --card-accent: #a78bfa;
-  --field-social-ink: color-mix(in srgb, #a78bfa 18%, #d7e0e0);
+  --field-social-ink: #151d33;
   --field-secondary-accent: #4cc8ef;
   --field-electric-accent: #f62485;
   --theme: #121212;
