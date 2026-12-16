@@ -5,7 +5,7 @@
   const palette = getComputedStyle(root);
   const color = name => palette.getPropertyValue('--field-' + name).trim();
 
-  // Seed the gradient lattice and the stroke origins for repeatable prints.
+  // Seed the gradient lattice for repeatable prints.
   function generator(seed) {
     return () => (seed = seed * 16807 % 2147483647) / 2147483647;
   }
@@ -38,16 +38,14 @@
       + corner(i + 1, j + 1, x - 1 + 2 * unskew, y - 1 + 2 * unskew));
   }
 
-  function field(frequency, multiplier, octaves, persistence) {
-    return (x, y) => {
-      let sum = 0, scale = frequency, amplitude = 1;
-      for (let i = 0; i < octaves; i++) {
-        sum += amplitude * noise(x * scale, y * scale);
-        scale *= 2.7;
-        amplitude *= persistence;
-      }
-      return Math.PI * multiplier * sum;
-    };
+  function terrain(x, y, h) {
+    const scale = 2.4 / Math.max(h, 150);
+    const u = x * scale, v = y * scale;
+    const px = u + 0.6 * noise(0.74 * u + 4, 0.74 * v + 3);
+    const py = v + 0.6 * noise(0.74 * u - 5, 0.74 * v + 8);
+    return noise(px, py)
+      + 0.43 * noise(px * 2.5 + 6, py * 2.5 - 2)
+      + 0.13 * noise(px * 6.25 - 3, py * 6.25 + 9);
   }
 
   if (!curves) return;
@@ -56,7 +54,6 @@
   const socials = frame.querySelector('.home-field-socials');
   const menuLinks = Array.from(frame.querySelectorAll('.home-field-menu a'));
   const links = Array.from(socials?.querySelectorAll('a') ?? []);
-  const drift = field(1.7, 0.5, 4, 0.34);
   let frameRequest = 0;
 
   function draw() {
@@ -85,57 +82,81 @@
     ctx.fillStyle = color('base');
     ctx.fillRect(0, 0, w, h);
 
-    // Two off-centre currents give the print its shape even away from the links.
-    const eddies = [[w * 0.22, h * 0.26, 0.85], [w * 0.77, h * 0.74, -1.05]];
-    function velocity(x, y) {
-      let u = 1.1 + 0.17 * Math.cos(y / h * 7);
-      let v = 0.48 * Math.sin(x / w * Math.PI * 2.4 - 0.8) + 0.32 * drift(x / w, y / h);
-      for (const [cx, cy, strength] of eddies) {
-        const dx = x - cx, dy = y - cy;
-        const k = strength * h / (Math.hypot(dx, dy) + h * 0.25) ** 2;
-        u -= k * dy;
-        v += k * dx;
-      }
-      const mainU = u, mainV = v;
-      // Deflect the flow tangentially around the measured position of each icon.
+    // Trace level sets of a warped noise surface rather than horizontal streamlines.
+    // Blend in a small hill around each link, so its neighbouring contours turn with it.
+    for (const o of obstacles) o.level = terrain(o.x, o.y, h);
+    function surface(x, y) {
+      const base = terrain(x, y, h);
+      let adjustment = 0, blendTotal = 0;
       for (const o of obstacles) {
-        const dx = x - o.x, dy = y - o.y;
-        const rr = Math.max(dx * dx + dy * dy, 1);
-        const strength = Math.min(1, o.r ** 2 / rr);
-        const a = (dx * dx - dy * dy) / rr, b = 2 * dx * dy / rr;
-        u -= strength * (a * mainU + b * mainV);
-        v += strength * (a * mainV - b * mainU);
+        const d = Math.hypot(x - o.x, y - o.y);
+        const t = Math.max(0, Math.min(1, (d - o.r + 1) / 29));
+        const blend = 1 - t * t * (3 - 2 * t);
+        const hill = o.level + 0.32 - 0.012 * Math.max(0, d - o.r + 1);
+        adjustment += blend * (hill - base);
+        blendTotal += blend;
       }
-      return [u, v];
+      return base + adjustment / Math.max(1, blendTotal);
     }
+
     const blocked = (x, y) => obstacles.some(o => Math.hypot(x - o.x, y - o.y) < o.r - 1)
       || labels.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom);
-    const rand = generator(42261);
-    const step = 2;
-    const spacing = w < 480 ? 7 : 8;
-    ctx.lineCap = 'round';
-    for (let sy = -18; sy < h + 18; sy += spacing) {
-      for (let sx = -50; sx < w + 35; sx += spacing) {
-        let x = sx + rand() * spacing, y = sy + rand() * spacing;
-        if (blocked(x, y)) continue;
-        ctx.strokeStyle = color('ink');
-        ctx.globalAlpha = 0.25 + 0.16 * rand();
-        ctx.lineWidth = 0.65 + 0.3 * rand();
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        const count = 19 + Math.floor(rand() * 48);
-        for (let i = 0; i < count; i++) {
-          const [u, v] = velocity(x, y);
-          const length = Math.hypot(u, v);
-          if (length < 0.035) break;
-          x += u / length * step;
-          y += v / length * step;
-          if (blocked(x, y) || x > w + 60 || y < -40 || y > h + 40) break;
-          ctx.lineTo(x, y);
+    const cols = Math.ceil(w / 3), rows = Math.ceil(h / 3);
+    const dx = w / cols, dy = h / rows, stride = cols + 1;
+    const values = new Float32Array(stride * (rows + 1));
+    for (let y = 0; y <= rows; y++) {
+      for (let x = 0; x <= cols; x++) values[y * stride + x] = surface(x * dx, y * dy);
+    }
+
+    const paths = [[], []];
+    const spacing = 0.048;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = y * stride + x;
+        const z = [values[i], values[i + 1], values[i + stride + 1], values[i + stride]];
+        const xx = x * dx, yy = y * dy;
+        const first = Math.ceil(Math.min(...z) / spacing);
+        const last = Math.floor(Math.max(...z) / spacing);
+        if (first > last) continue;
+        const corners = [[xx, yy], [xx + dx, yy], [xx + dx, yy + dy], [xx, yy + dy]];
+        for (let k = first; k <= last; k++) {
+          const threshold = k * spacing;
+          const points = [];
+          for (let edge = 0; edge < 4; edge++) {
+            const to = (edge + 1) % 4;
+            if ((z[edge] >= threshold) === (z[to] >= threshold)) continue;
+            const t = (threshold - z[edge]) / (z[to] - z[edge]);
+            const a = corners[edge], b = corners[to];
+            points.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+          }
+          function segment(a, b) {
+            if (blocked(...a) || blocked(...b) || blocked((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) return;
+            paths[k % 5 === 0 ? 1 : 0].push(...a, ...b);
+          }
+          if (points.length === 2) segment(points[0], points[1]);
+          if (points.length === 4) {
+            const center = (z[0] + z[1] + z[2] + z[3]) / 4;
+            if ((center >= threshold) === (z[0] >= threshold)) {
+              segment(points[0], points[1]); segment(points[2], points[3]);
+            } else {
+              segment(points[0], points[3]); segment(points[1], points[2]);
+            }
+          }
         }
-        ctx.stroke();
       }
     }
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = color('ink');
+    paths.forEach((lines, index) => {
+      ctx.globalAlpha = index ? 0.73 : 0.54;
+      ctx.lineWidth = index ? 1.28 : 0.8;
+      ctx.beginPath();
+      for (let i = 0; i < lines.length; i += 4) {
+        ctx.moveTo(lines[i], lines[i + 1]);
+        ctx.lineTo(lines[i + 2], lines[i + 3]);
+      }
+      ctx.stroke();
+    });
   }
 
   function queueDraw() {
