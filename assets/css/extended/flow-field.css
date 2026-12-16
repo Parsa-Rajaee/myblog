@@ -2,9 +2,7 @@
 :root {
   --field-paper: hsl(160 5% 96%);
   --field-base: hsl(182 23% 73%);
-  --field-ink: hsl(210 53% 24%);
-  --field-edge: hsl(202 38% 60%);
-  --field-glint: hsl(172 36% 89%);
+  --field-ink: hsl(208 35% 42%);
   --card-fill: hsl(162 20% 78% / 50%);
   --card-text: hsl(227 53% 3%);
   --card-accent: hsl(199 38% 52%);
@@ -15,9 +13,7 @@
 [data-theme="dark"] {
   --field-paper: hsl(210 10% 6%);
   --field-base: hsl(188 33% 37%);
-  --field-ink: hsl(164 50% 77%);
-  --field-edge: hsl(216 35% 16%);
-  --field-glint: hsl(43 53% 74%);
+  --field-ink: hsl(210 7% 3%);
   --card-fill: hsl(206 14% 28% / 50%);
   --card-text: hsl(150 75% 98%);
   --card-accent: hsl(166 67% 68%);
@@ -46,35 +42,59 @@ body:has(.post-grid) .header-nav {
   grid-area: 1 / 1;
 }
 
-.home-field-socials {
-  place-self: center;
-  z-index: 1;
+body:has(.home-field) .header #menu {
+  display: none;
 }
 
+.home-field-controls {
+  place-self: end start;
+  z-index: 1;
+  max-inline-size: calc(100% - 1.5rem);
+  margin-block-end: clamp(.85rem, 3vw, 2rem);
+  margin-inline-start: clamp(.75rem, 4vw, 2.5rem);
+}
+
+.home-field-menu,
 .home-field-socials .social-icons {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(.55rem, 3vw, 1.25rem);
+  gap: .1rem clamp(.25rem, 2.5vw, .85rem);
   margin: 0;
   padding: 0;
 }
 
+.home-field-menu a,
 .home-field-socials .social-icons a {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 1px solid var(--card-accent);
-  border-radius: 50%;
+  min-block-size: 2.75rem;
+  padding-inline: .35rem;
   color: var(--card-text);
-  background: var(--field-paper);
 }
 
-.home-field-socials .social-icons a:is(:hover, :focus-visible) {
-  outline: 2px solid var(--card-text);
-  outline-offset: 3px;
+.home-field-menu a {
+  font-size: clamp(.85rem, 2.8vw, 1rem);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.home-field-socials .social-icons a {
+  inline-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.home-field-menu a:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.home-field-controls a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .home-field-socials .social-icons svg {
@@ -85,14 +105,14 @@ body:has(.post-grid) .header-nav {
 #field-curves {
   display: block;
   inline-size: 100%;
-  block-size: clamp(7.5rem, 30vw, 9.5rem);
+  block-size: clamp(11.5rem, 43vw, 14.5rem);
   background: var(--field-base);
   pointer-events: none;
 }
 
 @media (min-width: 48rem) {
   #field-curves {
-    block-size: clamp(9.5rem, 21vw, 12.5rem);
+    block-size: clamp(15rem, 25vw, 18rem);
   }
 }
 
@@ -252,6 +272,7 @@ body:has(.post-grid) .header-nav {
   body, :root body.list { background: var(--theme); }
   .post-grid .post-entry { color: var(--primary); }
   .post-grid .post-entry::before, #field-curves { display: none; }
-  .home-field-socials .social-icons a { color: LinkText; background: Canvas; border-color: LinkText; }
+  .home-field-controls a { color: LinkText; }
+  .home-field-controls { margin-block: 0; }
   .home-posts-title { color: var(--primary); }
 }

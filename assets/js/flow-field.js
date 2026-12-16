@@ -52,7 +52,9 @@
 
   if (!curves) return;
   const frame = curves.closest('.home-field');
+  const controls = frame.querySelector('.home-field-controls');
   const socials = frame.querySelector('.home-field-socials');
+  const menuLinks = Array.from(frame.querySelectorAll('.home-field-menu a'));
   const links = Array.from(socials?.querySelectorAll('a') ?? []);
   const drift = field(1.7, 0.5, 4, 0.34);
   let frameRequest = 0;
@@ -71,13 +73,16 @@
     const obstacles = links.map(link => {
       const r = link.getBoundingClientRect();
       return { x: r.left + r.width / 2 - block.left,
-        y: r.top + r.height / 2 - block.top, r: Math.max(r.width, r.height) / 2 + 5 };
+        y: r.top + r.height / 2 - block.top, r: Math.min(r.width, r.height) * 0.4 + 2 };
     });
-    const gradient = ctx.createLinearGradient(0, h, w, 0);
-    gradient.addColorStop(0, color('edge'));
-    gradient.addColorStop(0.52, color('base'));
-    gradient.addColorStop(1, color('edge'));
-    ctx.fillStyle = gradient;
+    const labels = menuLinks.map(link => {
+      const r = link.getBoundingClientRect();
+      // Keep ink out of the text line without drawing any pill or badge.
+      return { left: r.left - block.left - 1, right: r.right - block.left + 1,
+        top: r.top + r.height / 2 - 12 - block.top,
+        bottom: r.top + r.height / 2 + 12 - block.top };
+    });
+    ctx.fillStyle = color('base');
     ctx.fillRect(0, 0, w, h);
 
     // Two off-centre currents give the print its shape even away from the links.
@@ -103,19 +108,19 @@
       }
       return [u, v];
     }
-    const blocked = (x, y) => obstacles.some(o => Math.hypot(x - o.x, y - o.y) < o.r - 1);
+    const blocked = (x, y) => obstacles.some(o => Math.hypot(x - o.x, y - o.y) < o.r - 1)
+      || labels.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom);
     const rand = generator(42261);
     const step = 2;
-    const spacing = w < 480 ? 9 : 11;
+    const spacing = w < 480 ? 7 : 8;
     ctx.lineCap = 'round';
     for (let sy = -18; sy < h + 18; sy += spacing) {
       for (let sx = -50; sx < w + 35; sx += spacing) {
         let x = sx + rand() * spacing, y = sy + rand() * spacing;
         if (blocked(x, y)) continue;
-        const glint = rand() < 0.19;
-        ctx.strokeStyle = glint ? color('glint') : color('ink');
-        ctx.globalAlpha = glint ? 0.44 : 0.34;
-        ctx.lineWidth = glint ? 1.25 : 0.8;
+        ctx.strokeStyle = color('ink');
+        ctx.globalAlpha = 0.25 + 0.16 * rand();
+        ctx.lineWidth = 0.65 + 0.3 * rand();
         ctx.beginPath();
         ctx.moveTo(x, y);
         const count = 19 + Math.floor(rand() * 48);
@@ -139,7 +144,7 @@
   }
   const resize = new ResizeObserver(queueDraw);
   resize.observe(curves);
-  if (socials) resize.observe(socials);
+  if (controls) resize.observe(controls);
   new MutationObserver(queueDraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   queueDraw();
 })();
