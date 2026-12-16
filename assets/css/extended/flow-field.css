@@ -8,6 +8,8 @@
   --card-accent: hsl(199 38% 52%);
   --card-corner: clamp(.63rem, .62rem + .15vw, .75rem);
   --card-gap: clamp(.94rem, .87rem + 2.52vw, 3rem);
+  --post-grid-columns: minmax(0, 1fr);
+  --post-grid-gap: min(var(--card-gap), 1.5rem);
 }
 
 [data-theme="dark"] {
@@ -54,13 +56,21 @@ body:has(.home-field) .header #menu {
   margin-right: clamp(.75rem, 4vw, 2.5rem);
 }
 
-.home-field-menu,
+.home-field-menu {
+  display: grid;
+  grid-template-columns: var(--post-grid-columns);
+  gap: var(--post-grid-gap);
+  inline-size: clamp(8.5rem, 24vw, 10.5rem);
+  max-inline-size: 100%;
+}
+
 .home-field-socials .social-icons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .1rem clamp(.25rem, 2.5vw, .85rem);
-  margin: 0;
+  justify-content: center;
+  margin: .25rem 0 0;
   padding: 0;
 }
 
@@ -105,14 +115,14 @@ body:has(.home-field) .header #menu {
 #field-curves {
   display: block;
   inline-size: 100%;
-  block-size: clamp(11.5rem, 43vw, 14.5rem);
+  block-size: clamp(15.75rem, 53vw, 17rem);
   background: var(--field-base);
   pointer-events: none;
 }
 
 @media (min-width: 48rem) {
   #field-curves {
-    block-size: clamp(15rem, 25vw, 18rem);
+    block-size: clamp(16rem, 26vw, 18rem);
   }
 }
 
@@ -125,8 +135,8 @@ body:has(.home-field) .header #menu {
 
 .post-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: min(var(--card-gap), 1.5rem);
+  grid-template-columns: var(--post-grid-columns);
+  gap: var(--post-grid-gap);
 }
 
 .post-grid .post-entry {

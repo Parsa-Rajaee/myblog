@@ -177,13 +177,20 @@ function buildPermutationTable(random) {
       const r = link.getBoundingClientRect();
       return [xAt(r.left + r.width / 2), yAt(r.top + r.height / 2)];
     });
-    const textBoxes = labels.map(link => {
+    const buttonFields = labels.map(link => {
       const r = link.getBoundingClientRect();
-      const y = r.top + r.height / 2;
-      return [xAt(r.left - 1), yAt(y - 17), xAt(r.right + 1), yAt(y + 12)];
+      const cx = xAt(r.left + r.width / 2), cy = yAt(r.top + r.height / 2);
+      return {
+        cx, cy,
+        left: xAt(r.left - 1), right: xAt(r.right + 1),
+        top: yAt(r.top + r.height / 2 - 12),
+        bottom: yAt(r.top + r.height / 2 + 12),
+        rx: Math.max(19, r.width * W / width * 0.39),
+        ry: Math.max(8, r.height * H / height * 0.34)
+      };
     });
     const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 9)
-      && !textBoxes.some(([l, t, r, b]) => x >= l && x <= r && y >= t && y <= b);
+      && !buttonFields.some(b => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);
 
     function value(x, y) {
       let out = 0, lacuna = 1, opacity = 1;
@@ -195,6 +202,13 @@ function buildPermutationTable(random) {
       for (const [a, b] of icons) {
         const d2 = (x * W / FREQUENCY - a) ** 2 + (y * W / FREQUENCY - b) ** 2;
         out += 0.58 * Math.exp(-d2 / (2 * 16 ** 2));
+      }
+      // Wider, flatter disturbances make the same curl field turn around the text buttons.
+      for (const b of buttonFields) {
+        const dx = (x * W / FREQUENCY - b.cx) / b.rx;
+        const dy = (y * W / FREQUENCY - b.cy) / b.ry;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 20) out += 0.5 * Math.exp(-d2 / 2);
       }
       return out;
     }
