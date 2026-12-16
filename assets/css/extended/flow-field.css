@@ -23,7 +23,7 @@ body, :root body.list {
   background: var(--field-paper) url("/images/field-paper.svg");
 }
 
-/* Widen only the index. Keep the existing measure for article text. */
+/* Keep the homepage introduction and postcards aligned. */
 .main:has(> .post-grid),
 body:has(.post-grid) .header-nav {
   --page-margin: max(15vw - 4rem, clamp(1.25rem, 1.24rem + .31vw, 1.5rem));
@@ -170,7 +170,7 @@ body:has(.post-grid) .header-nav {
   background: none;
 }
 
-@media (min-width: 484px) {
+@media (min-width: 484px) and (width < 64rem) {
   .post-grid .post-entry:first-child {
     grid-column: span 2;
   }
@@ -182,6 +182,39 @@ body:has(.post-grid) .header-nav {
   .post-grid .post-entry:first-child .entry-content {
     max-width: 24rem;
     -webkit-line-clamp: 4;
+  }
+}
+
+/* Restore PaperMod's single reading column on desktop. */
+@media (min-width: 64rem) {
+  .main:has(> .post-grid),
+  body:has(.post-grid) .header-nav {
+    max-width: var(--main-width);
+  }
+
+  .post-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap);
+  }
+
+  .post-grid .post-entry {
+    min-height: 0;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .post-grid :is(.entry-header, .entry-content, .entry-footer) {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .post-grid .entry-content {
+    -webkit-line-clamp: 2;
+  }
+
+  .post-grid .post-tags {
+    margin: 0;
   }
 }
 
