@@ -10,7 +10,14 @@
           <nav class="home-field-menu" aria-label="راهنمای سایت">
             {{- range . }}
               {{- if in (slice "about" "tags" "archives") .Identifier }}
-                <a href="{{ .URL }}">{{ .Name }}</a>
+                <a href="{{ .URL }}" aria-label="{{ .Name }}">
+                  <svg viewBox="0 0 82 44" aria-hidden="true" focusable="false">
+                    <path id="hero-arc-{{ .Identifier }}" d="M 4,31 Q 41,12 78,31" fill="none"/>
+                    <text direction="rtl" text-anchor="middle" fill="currentColor">
+                      <textPath href="#hero-arc-{{ .Identifier }}" startOffset="50%">{{ .Name }}</textPath>
+                    </text>
+                  </svg>
+                </a>
               {{- end }}
             {{- end }}
           </nav>

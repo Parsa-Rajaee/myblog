@@ -47,11 +47,11 @@ body:has(.home-field) .header #menu {
 }
 
 .home-field-controls {
-  place-self: end start;
+  place-self: start right;
   z-index: 1;
   max-inline-size: calc(100% - 1.5rem);
-  margin-block-end: clamp(.85rem, 3vw, 2rem);
-  margin-inline-start: clamp(.75rem, 4vw, 2.5rem);
+  margin-block-start: clamp(.85rem, 3vw, 2rem);
+  margin-right: clamp(.75rem, 4vw, 2.5rem);
 }
 
 .home-field-menu,
@@ -75,9 +75,18 @@ body:has(.home-field) .header #menu {
 }
 
 .home-field-menu a {
-  font-size: clamp(.85rem, 2.8vw, 1rem);
+  min-inline-size: 4.5rem;
+  padding-inline: 0;
   font-weight: 650;
-  white-space: nowrap;
+}
+
+.home-field-menu a svg {
+  display: block;
+  inline-size: clamp(4.5rem, 12vw, 5.125rem);
+  block-size: 2.75rem;
+  overflow: visible;
+  font: inherit;
+  font-size: 14px;
 }
 
 .home-field-socials .social-icons a {
@@ -87,7 +96,7 @@ body:has(.home-field) .header #menu {
   background: none;
 }
 
-.home-field-menu a:hover {
+.home-field-menu a:hover text {
   text-decoration: underline;
   text-underline-offset: .2em;
 }
