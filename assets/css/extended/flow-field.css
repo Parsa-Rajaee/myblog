@@ -240,7 +240,7 @@ body:has(.post-grid) .header-nav {
 :root, :root body {
   --field-paper: #FFFFFF;
   --field-base: #F3F1F7;
-  --field-ink: #121212;
+  --field-ink: #C21D6C;
   --field-ink-opacity: .18;
   --card-text: #121212;
   --card-fill: #F3F1F7;
@@ -258,7 +258,7 @@ body:has(.post-grid) .header-nav {
 :root[data-theme="dark"], :root[data-theme="dark"] body {
   --field-paper: #121212;
   --field-base: #1E1E24;
-  --field-ink: #F3F1F7;
+  --field-ink: #F62485;
   --field-ink-opacity: .18;
   --card-text: #F3F1F7;
   --card-fill: #1E1E24;
