@@ -1,0 +1,85 @@
+/* Only individual posts load this sheet. Keep the desktop reading column at its original width. */
+@media screen and (forced-colors: none) {
+  .main {
+    --sheet-padding: clamp(.875rem, 3.75vw, 2rem);
+    --outer-gap: clamp(.5rem, 2.5vw, var(--gap));
+    max-width: calc(var(--main-width) + 2 * (var(--sheet-padding) + var(--outer-gap)));
+    padding-inline: var(--outer-gap);
+  }
+
+  .post-single {
+    --primary: var(--card-text);
+    --content: var(--card-text);
+    --secondary: color-mix(in srgb, var(--card-text) 74%, var(--field-paper));
+    --border: color-mix(in srgb, var(--card-text) 18%, transparent);
+    --code-bg: color-mix(in srgb, var(--field-paper) 50%, transparent);
+    --theme: var(--field-paper);
+    color: var(--card-text);
+    position: relative;
+    isolation: isolate;
+    padding: var(--sheet-padding);
+  }
+
+  .post-single::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--card-fill);
+  }
+
+  .post-single .post-header {
+    margin-top: 0;
+  }
+
+  .post-single .post-title {
+    margin-block: .5rem;
+  }
+
+  .post-single .post-content a:not(.anchor),
+  .post-single .related-posts a {
+    color: var(--card-text);
+    text-decoration: underline 2px var(--card-accent);
+    text-underline-offset: .28em;
+  }
+
+  .post-single :is(.post-content, .related-posts) a:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+  }
+
+  .post-single blockquote {
+    border-inline-start-color: var(--card-accent);
+  }
+
+  .post-single .related-posts ul {
+    padding-inline-start: 1.25rem;
+  }
+
+  .post-single .related-posts li::marker {
+    color: var(--card-accent);
+  }
+
+  .post-single .post-tags a {
+    background: none;
+    border: 0;
+    color: var(--card-text);
+    padding: 0;
+  }
+
+  .post-single .post-tags a::before {
+    content: "#";
+    color: var(--card-accent);
+    margin-inline-end: .1em;
+  }
+
+  .post-single .post-tags a:hover {
+    text-decoration: underline;
+  }
+
+  .post-single .paginav {
+    background: transparent;
+    border: 0;
+    border-block-start: 1px solid var(--border);
+    border-radius: 0;
+  }
+}
