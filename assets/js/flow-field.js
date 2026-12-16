@@ -1,8 +1,5 @@
 // Inspired by https://charlottedann.com/article/magical-vector-fields
 (() => {
-  const background = document.getElementById('flow-field');
-  if (!background.getContext('2d')) return;
-  const arrows = document.getElementById('field-arrows');
   const curves = document.getElementById('field-curves');
   const root = document.documentElement;
   const palette = getComputedStyle(root);
@@ -66,36 +63,6 @@
     return { ctx, w, h };
   }
 
-  function drawArrows(angle) {
-    const { ctx, w, h } = prepare(arrows);
-    // Interpolate the blue wash from a small raster of the underlying noise.
-    const wash = document.createElement('canvas');
-    wash.width = 120;
-    wash.height = 60;
-    const g = wash.getContext('2d');
-    g.fillStyle = color('ink');
-    for (let y = 0; y < wash.height; y++) {
-      for (let x = 0; x < wash.width; x++) {
-        g.globalAlpha = Math.min(1, Math.max(0, 0.5 + 0.19 * angle(x / wash.width, y / wash.width)));
-        g.fillRect(x, y, 1, 1);
-      }
-    }
-    ctx.drawImage(wash, 0, 0, w, h);
-    ctx.strokeStyle = color('arrow');
-    ctx.lineWidth = 1.5;
-    const dx = w / Math.ceil(w / 30), dy = h / Math.ceil(h / 30);
-    const arrow = new Path2D('M0 6V-6M-4.5 -1.5L0 -6L4.5 -1.5');
-    for (let y = dy / 2; y < h; y += dy) {
-      for (let x = dx / 2; x < w; x += dx) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle(x / w, y / w));
-        ctx.stroke(arrow);
-        ctx.restore();
-      }
-    }
-  }
-
   function drawCurves(canvas, angle) {
     const { ctx, w, h } = prepare(canvas);
     const rand = generator(41);
@@ -126,19 +93,12 @@
   }
 
   function draw() {
-    if (!background.clientWidth) return;
-    drawCurves(background, field(0.9, 0.3, 2, 0.6));
-    if (!arrows?.clientWidth) return;
-    const angle = field(arrows.clientWidth > 420 ? 0.5 : 0.7, 0.7, 8, 0.3);
-    drawArrows(angle);
+    if (!curves.clientWidth || !curves.getContext('2d')) return;
+    const angle = field(curves.clientWidth > 420 ? 0.5 : 0.7, 0.7, 8, 0.3);
     drawCurves(curves, angle);
   }
 
-  draw();
+  if (!curves) return;
+  new ResizeObserver(draw).observe(curves);
   new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  let resize;
-  window.addEventListener('resize', () => {
-    clearTimeout(resize);
-    resize = setTimeout(draw, 150);
-  });
 })();

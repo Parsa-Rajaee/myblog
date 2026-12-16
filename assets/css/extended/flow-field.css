@@ -1,48 +1,38 @@
-/* The paper and canvas colors from Charlotte Dann's Magical vector fields. */
+/* Paper, translucent cards and field colors from charlottedann.com. */
 :root {
   --field-paper: hsl(160 5% 96%);
   --field-base: hsl(182 23% 73%);
   --field-ink: hsl(208 35% 42%);
-  --field-arrow: white;
+  --card-fill: hsl(162 20% 78% / 50%);
+  --card-text: hsl(227 53% 3%);
+  --card-accent: hsl(199 38% 52%);
+  --card-corner: clamp(.63rem, .62rem + .15vw, .75rem);
+  --card-gap: clamp(.94rem, .87rem + 2.52vw, 3rem);
 }
 
 [data-theme="dark"] {
   --field-paper: hsl(210 10% 6%);
   --field-base: hsl(188 33% 37%);
   --field-ink: hsl(210 7% 3%);
-  --field-arrow: hsl(166 67% 68%);
+  --card-fill: hsl(206 14% 28% / 50%);
+  --card-text: hsl(150 75% 98%);
+  --card-accent: hsl(166 67% 68%);
 }
 
 body, :root body.list {
   background: var(--field-paper) url("/images/field-paper.svg");
 }
 
-#flow-field, .field-pair canvas {
-  display: block;
-  width: 100%;
-  pointer-events: none;
-}
-
-#flow-field {
-  position: fixed;
-  inset: 0;
-  height: 100%;
-  height: 100lvh;
-  z-index: -1;
-  /* Keep the colored washes outside the text column. */
-  --edge: max(4%, (100% - var(--main-width)) / 2);
-  mask-image:
-    linear-gradient(to right, #0009, transparent var(--edge)),
-    linear-gradient(to left, #0009, transparent var(--edge)),
-    linear-gradient(#0002, transparent 9rem);
+/* Widen only the index. Keep the existing measure for article text. */
+.main:has(> .post-grid),
+body:has(.post-grid) .header-nav {
+  --page-margin: max(15vw - 4rem, clamp(1.25rem, 1.24rem + .31vw, 1.5rem));
+  max-width: min(72rem, 100% - 2 * var(--page-margin));
+  padding-inline: 0;
 }
 
 .home-field {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  gap: var(--gap);
-  margin-bottom: calc(var(--gap) * 2);
+  margin-block: 1rem clamp(1.25rem, 1.22rem + 1.22vw, 2.25rem);
 }
 
 .home-field .home-info {
@@ -50,17 +40,49 @@ body, :root body.list {
   margin: 0;
 }
 
-.field-pair {
-  display: grid;
-  gap: 14px;
+#field-curves {
+  display: none;
 }
 
-.field-pair canvas {
-  aspect-ratio: 2 / 1;
-  height: auto;
-  background: var(--field-base);
-  /* Circular cuts at the four corners of each print. */
-  --cut: transparent 10px, black 11px;
+@media screen and (min-width: 64rem) and (hover: hover) {
+  .home-field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--card-gap);
+  }
+
+  #field-curves {
+    display: block;
+    width: 40%;
+    aspect-ratio: 2 / 1;
+    pointer-events: none;
+  }
+}
+
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--card-gap);
+}
+
+.post-grid .post-entry {
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  min-height: 15rem;
+  margin: 0;
+  padding: 1rem calc(2 * var(--card-corner));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--card-text);
+  transform: none;
+}
+
+/* Cut the corners of the fill only, leaving keyboard focus rings intact. */
+.post-grid .post-entry::before, #field-curves {
+  --cut: transparent calc(var(--card-corner) - 1px), black var(--card-corner);
   mask-image: radial-gradient(circle at top left, var(--cut)),
     radial-gradient(circle at top right, var(--cut)),
     radial-gradient(circle at bottom left, var(--cut)),
@@ -68,21 +90,115 @@ body, :root body.list {
   mask-composite: intersect;
 }
 
-@media (max-width: 700px) {
-  #flow-field { opacity: .17; }
+.post-grid .post-entry::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--card-fill);
+  z-index: -1;
+}
 
-  .home-field {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+.post-grid .entry-header h2 {
+  margin-block: .4rem;
+  color: inherit;
+  font-size: clamp(1.25rem, 1.05rem + .48vw, 1.55rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.post-grid .entry-content {
+  color: inherit;
+  margin: 0 0 1rem;
+  font-size: .96rem;
+  line-height: 1.85;
+  -webkit-line-clamp: 3;
+}
+
+.post-grid .entry-footer {
+  color: inherit;
+  font-size: .875rem;
+  font-style: italic;
+}
+
+.post-grid .post-tags {
+  margin: auto 0 .6rem;
+  gap: .15rem .65rem;
+}
+
+.post-grid .post-tags a {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  line-height: 1.9;
+}
+
+.post-grid .post-tags a::before {
+  content: "#";
+  color: var(--card-accent);
+  margin-inline-end: .1em;
+}
+
+.post-grid .entry-link {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: auto;
+  color: inherit;
+  font-size: 1rem;
+}
+
+.post-grid .post-tags + .entry-link {
+  margin-top: 0;
+}
+
+.post-grid .entry-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.post-grid .entry-link:focus-visible::after {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 3px;
+}
+
+.post-grid a:is(:hover, :focus-visible) {
+  text-decoration: underline 2px var(--card-accent);
+  text-underline-offset: .3em;
+  background: none;
+}
+
+@media (min-width: 484px) {
+  .post-grid .post-entry:first-child {
+    grid-column: span 2;
   }
 
-  .field-pair {
-    grid-row: 1;
+  .post-grid .post-entry:first-child h2 {
+    font-size: clamp(1.55rem, 1.1rem + 1.1vw, 2.125rem);
+  }
+
+  .post-grid .post-entry:first-child .entry-content {
+    max-width: 24rem;
+    -webkit-line-clamp: 4;
   }
 }
 
-@media print, (forced-colors: active), (scripting: none) {
+.home-pagination .pagination {
+  background: var(--card-fill);
+  border: none;
+  box-shadow: none;
+}
+
+.home-pagination .active .page-link,
+.home-pagination [aria-current="page"] .page-link {
+  color: var(--field-paper);
+  background: var(--card-text);
+}
+
+@media print, (forced-colors: active) {
   body, :root body.list { background: var(--theme); }
-  #flow-field, .field-pair { display: none; }
-  .home-field { display: block; }
+  .post-grid .post-entry { color: var(--primary); }
+  .post-grid .post-entry::before, #field-curves { display: none; }
 }
