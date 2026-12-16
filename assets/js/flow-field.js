@@ -50,41 +50,82 @@
     };
   }
 
-  function prepare(canvas) {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(4000000 / (w * h)));
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(h * ratio);
-    const ctx = canvas.getContext('2d');
-    ctx.scale(ratio, ratio);
-    ctx.fillStyle = color('base');
-    ctx.fillRect(0, 0, w, h);
-    ctx.lineCap = 'round';
-    return { ctx, w, h };
-  }
+  if (!curves) return;
+  const frame = curves.closest('.home-field');
+  const socials = frame.querySelector('.home-field-socials');
+  const links = Array.from(socials?.querySelectorAll('a') ?? []);
+  const drift = field(1.7, 0.5, 4, 0.34);
+  let frameRequest = 0;
 
-  function drawCurves(canvas, angle) {
-    const { ctx, w, h } = prepare(canvas);
-    const rand = generator(41);
-    const span = Math.max(w, Math.min(480, h));
-    const step = span * 0.005;
-    // Scale the area per stroke with its length to keep ink density constant.
-    const spacing = Math.sqrt(Math.max(span * 0.17, w * h / 5500));
-    const rows = Math.ceil(1.2 * h / spacing);
-    const columns = Math.ceil(w / spacing);
-    ctx.strokeStyle = color('ink');
-    ctx.globalAlpha = 0.4;
-    // Jitter one starting point per grid cell to avoid regular stripes.
-    for (let row = 0; row < rows; row++) {
-      for (let col = -5; col < columns + 5; col++) {
-        let x = (col + rand()) * spacing;
-        let y = (row + rand()) * spacing - h * 0.1;
+  function draw() {
+    const w = curves.clientWidth, h = curves.clientHeight;
+    if (!w || !h) return;
+    const ctx = curves.getContext('2d');
+    if (!ctx) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    curves.width = Math.round(w * ratio);
+    curves.height = Math.round(h * ratio);
+    ctx.scale(ratio, ratio);
+
+    const block = curves.getBoundingClientRect();
+    const obstacles = links.map(link => {
+      const r = link.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - block.left,
+        y: r.top + r.height / 2 - block.top, r: Math.max(r.width, r.height) / 2 + 5 };
+    });
+    const gradient = ctx.createLinearGradient(0, h, w, 0);
+    gradient.addColorStop(0, color('edge'));
+    gradient.addColorStop(0.52, color('base'));
+    gradient.addColorStop(1, color('edge'));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+
+    // Two off-centre currents give the print its shape even away from the links.
+    const eddies = [[w * 0.22, h * 0.26, 0.85], [w * 0.77, h * 0.74, -1.05]];
+    function velocity(x, y) {
+      let u = 1.1 + 0.17 * Math.cos(y / h * 7);
+      let v = 0.48 * Math.sin(x / w * Math.PI * 2.4 - 0.8) + 0.32 * drift(x / w, y / h);
+      for (const [cx, cy, strength] of eddies) {
+        const dx = x - cx, dy = y - cy;
+        const k = strength * h / (Math.hypot(dx, dy) + h * 0.25) ** 2;
+        u -= k * dy;
+        v += k * dx;
+      }
+      const mainU = u, mainV = v;
+      // Deflect the flow tangentially around the measured position of each icon.
+      for (const o of obstacles) {
+        const dx = x - o.x, dy = y - o.y;
+        const rr = Math.max(dx * dx + dy * dy, 1);
+        const strength = Math.min(1, o.r ** 2 / rr);
+        const a = (dx * dx - dy * dy) / rr, b = 2 * dx * dy / rr;
+        u -= strength * (a * mainU + b * mainV);
+        v += strength * (a * mainV - b * mainU);
+      }
+      return [u, v];
+    }
+    const blocked = (x, y) => obstacles.some(o => Math.hypot(x - o.x, y - o.y) < o.r - 1);
+    const rand = generator(42261);
+    const step = 2;
+    const spacing = w < 480 ? 9 : 11;
+    ctx.lineCap = 'round';
+    for (let sy = -18; sy < h + 18; sy += spacing) {
+      for (let sx = -50; sx < w + 35; sx += spacing) {
+        let x = sx + rand() * spacing, y = sy + rand() * spacing;
+        if (blocked(x, y)) continue;
+        const glint = rand() < 0.19;
+        ctx.strokeStyle = glint ? color('glint') : color('ink');
+        ctx.globalAlpha = glint ? 0.44 : 0.34;
+        ctx.lineWidth = glint ? 1.25 : 0.8;
         ctx.beginPath();
         ctx.moveTo(x, y);
-        for (let k = 0; k < 40; k++) {
-          const a = angle(x / span, y / span);
-          x += step * Math.sin(a);
-          y -= step * Math.cos(a);
+        const count = 19 + Math.floor(rand() * 48);
+        for (let i = 0; i < count; i++) {
+          const [u, v] = velocity(x, y);
+          const length = Math.hypot(u, v);
+          if (length < 0.035) break;
+          x += u / length * step;
+          y += v / length * step;
+          if (blocked(x, y) || x > w + 60 || y < -40 || y > h + 40) break;
           ctx.lineTo(x, y);
         }
         ctx.stroke();
@@ -92,13 +133,13 @@
     }
   }
 
-  function draw() {
-    if (!curves.clientWidth || !curves.getContext('2d')) return;
-    const angle = field(curves.clientWidth > 420 ? 0.5 : 0.7, 0.7, 8, 0.3);
-    drawCurves(curves, angle);
+  function queueDraw() {
+    if (frameRequest) return;
+    frameRequest = requestAnimationFrame(() => { frameRequest = 0; draw(); });
   }
-
-  if (!curves) return;
-  new ResizeObserver(draw).observe(curves);
-  new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  const resize = new ResizeObserver(queueDraw);
+  resize.observe(curves);
+  if (socials) resize.observe(socials);
+  new MutationObserver(queueDraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  queueDraw();
 })();

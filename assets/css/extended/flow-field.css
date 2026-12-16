@@ -2,7 +2,9 @@
 :root {
   --field-paper: hsl(160 5% 96%);
   --field-base: hsl(182 23% 73%);
-  --field-ink: hsl(208 35% 42%);
+  --field-ink: hsl(210 53% 24%);
+  --field-edge: hsl(202 38% 60%);
+  --field-glint: hsl(172 36% 89%);
   --card-fill: hsl(162 20% 78% / 50%);
   --card-text: hsl(227 53% 3%);
   --card-accent: hsl(199 38% 52%);
@@ -13,7 +15,9 @@
 [data-theme="dark"] {
   --field-paper: hsl(210 10% 6%);
   --field-base: hsl(188 33% 37%);
-  --field-ink: hsl(210 7% 3%);
+  --field-ink: hsl(164 50% 77%);
+  --field-edge: hsl(216 35% 16%);
+  --field-glint: hsl(43 53% 74%);
   --card-fill: hsl(206 14% 28% / 50%);
   --card-text: hsl(150 75% 98%);
   --card-accent: hsl(166 67% 68%);
@@ -32,20 +36,63 @@ body:has(.post-grid) .header-nav {
 }
 
 .home-field {
+  display: grid;
+  min-inline-size: 0;
+  isolation: isolate;
   margin-block: 1rem 1.25rem;
+}
+
+.home-field > * {
+  grid-area: 1 / 1;
+}
+
+.home-field-socials {
+  place-self: center;
+  z-index: 1;
+}
+
+.home-field-socials .social-icons {
+  display: flex;
+  align-items: center;
+  gap: clamp(.55rem, 3vw, 1.25rem);
+  margin: 0;
+  padding: 0;
+}
+
+.home-field-socials .social-icons a {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--card-accent);
+  border-radius: 50%;
+  color: var(--card-text);
+  background: var(--field-paper);
+}
+
+.home-field-socials .social-icons a:is(:hover, :focus-visible) {
+  outline: 2px solid var(--card-text);
+  outline-offset: 3px;
+}
+
+.home-field-socials .social-icons svg {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
 }
 
 #field-curves {
   display: block;
   inline-size: 100%;
-  block-size: clamp(5.5rem, 19vw, 8rem);
+  block-size: clamp(7.5rem, 30vw, 9.5rem);
   background: var(--field-base);
   pointer-events: none;
 }
 
 @media (min-width: 48rem) {
   #field-curves {
-    block-size: clamp(8rem, 18vw, 11rem);
+    block-size: clamp(9.5rem, 21vw, 12.5rem);
   }
 }
 
@@ -204,6 +251,7 @@ body:has(.post-grid) .header-nav {
 @media print, (forced-colors: active) {
   body, :root body.list { background: var(--theme); }
   .post-grid .post-entry { color: var(--primary); }
-  .post-grid .post-entry::before, .home-field { display: none; }
+  .post-grid .post-entry::before, #field-curves { display: none; }
+  .home-field-socials .social-icons a { color: LinkText; background: Canvas; border-color: LinkText; }
   .home-posts-title { color: var(--primary); }
 }

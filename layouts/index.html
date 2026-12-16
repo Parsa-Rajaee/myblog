@@ -3,8 +3,13 @@
   {{- if site.Params.profileMode.enabled }}
     {{- partial "index_profile.html" . }}
   {{- else }}
-    <div class="home-field" aria-hidden="true">
-      <canvas id="field-curves"></canvas>
+    <div class="home-field">
+      <canvas id="field-curves" aria-hidden="true"></canvas>
+      {{- if site.Params.socialIcons }}
+        <nav class="home-field-socials" aria-label="پیوندهای اجتماعی">
+          {{ partial "social_icons.html" (dict "align" "center") }}
+        </nav>
+      {{- end }}
     </div>
   {{- end }}
 
