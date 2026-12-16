@@ -240,11 +240,12 @@ body:has(.post-grid) .header-nav {
 :root, :root body {
   --field-paper: #FFFFFF;
   --field-base: #F3F1F7;
-  --field-ink: #4360ED;
+  --field-ink: #121212;
+  --field-ink-opacity: .18;
   --card-text: #121212;
   --card-fill: #F3F1F7;
   --card-accent: #7109B6;
-  --field-social-ink: #7109B6;
+  --field-social-ink: #4360ED;
   --field-secondary-accent: #4360ED;
   --field-electric-accent: #C21D6C;
   --theme: var(--field-paper);
@@ -257,11 +258,12 @@ body:has(.post-grid) .header-nav {
 :root[data-theme="dark"], :root[data-theme="dark"] body {
   --field-paper: #121212;
   --field-base: #1E1E24;
-  --field-ink: #A78BFA;
+  --field-ink: #F3F1F7;
+  --field-ink-opacity: .18;
   --card-text: #F3F1F7;
   --card-fill: #1E1E24;
   --card-accent: #A78BFA;
-  --field-social-ink: #4CC8EF;
+  --field-social-ink: #A78BFA;
   --field-secondary-accent: #4CC8EF;
   --field-electric-accent: #F62485;
   --theme: var(--field-paper);

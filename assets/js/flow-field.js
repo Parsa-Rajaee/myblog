@@ -162,7 +162,8 @@ function buildPermutationTable(random) {
     ctx.fillStyle = palette.getPropertyValue('--field-base').trim();
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = palette.getPropertyValue('--field-ink').trim();
-    ctx.globalAlpha = 0.4;
+    const inkOpacity = Number.parseFloat(palette.getPropertyValue('--field-ink-opacity'));
+    ctx.globalAlpha = Number.isFinite(inkOpacity) ? inkOpacity : 0.4;
     ctx.lineWidth = 1;
     ctx.lineCap = ctx.lineJoin = 'round';
 
