@@ -3,9 +3,9 @@
   .post-single {
     --primary: var(--card-text);
     --content: var(--card-text);
-    --secondary: color-mix(in srgb, var(--card-text) 74%, var(--field-paper));
-    --border: color-mix(in srgb, var(--card-text) 18%, transparent);
-    --code-bg: color-mix(in srgb, var(--field-paper) 50%, transparent);
+    --secondary: var(--card-text);
+    --border: var(--card-fill);
+    --code-bg: var(--card-fill);
     --theme: var(--field-paper);
     color: var(--card-text);
   }
@@ -22,7 +22,7 @@
   }
 
   .post-single :is(.post-content, .related-posts) a:is(:hover, :focus-visible) {
-    text-decoration-color: currentColor;
+    text-decoration-color: var(--field-electric-accent, currentColor);
   }
 
   .post-single blockquote {

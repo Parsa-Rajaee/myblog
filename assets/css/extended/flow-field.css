@@ -1,25 +1,8 @@
-/* Paper, translucent cards and field colors from charlottedann.com. */
 :root {
-  --field-paper: hsl(160 5% 96%);
-  --field-base: hsl(182 23% 73%);
-  --field-ink: hsl(208 35% 42%);
-  --card-fill: hsl(162 20% 78% / 50%);
-  --card-text: hsl(227 53% 3%);
-  --card-accent: hsl(199 38% 52%);
   --card-corner: clamp(.63rem, .62rem + .15vw, .75rem);
   --card-gap: clamp(.94rem, .87rem + 2.52vw, 3rem);
   --post-grid-columns: minmax(0, 1fr);
   --post-grid-gap: min(var(--card-gap), 1.5rem);
-}
-
-[data-theme="dark"] {
-  --field-paper: hsl(210 10% 6%);
-  --field-base: hsl(188 33% 37%);
-  --field-ink: hsl(210 7% 3%);
-  --card-fill: hsl(206 14% 28% / 50%);
-  --card-text: hsl(150 75% 98%);
-  --field-social-ink: #bbd0d2;
-  --card-accent: hsl(166 67% 68%);
 }
 
 body, :root body.list {
@@ -255,15 +238,18 @@ body:has(.post-grid) .header-nav {
 
 /* Neutral reading surfaces with the approved electric accents. */
 :root, :root body {
-  --field-paper: #fff;
+  --field-paper: #FFFFFF;
   --field-base: #4cc8ef;
-  --field-ink: color-mix(in srgb, #7109b6 70%, #141024);
+  --field-ink: #7109B6;
+  --card-text: #121212;
   --card-fill: #f3f1f7;
   --card-accent: #7109b6;
-  --field-social-ink: #151d33;
+  --field-social-ink: #121212;
   --field-secondary-accent: #4360ed;
   --field-electric-accent: #c21d6c;
-  --theme: #fff;
+  --theme: var(--field-paper);
+  --primary: var(--card-text);
+  --content: var(--card-text);
   --entry: #f3f1f7;
   --tertiary: #f3f1f7;
 }
@@ -271,13 +257,16 @@ body:has(.post-grid) .header-nav {
 :root[data-theme="dark"], :root[data-theme="dark"] body {
   --field-paper: #121212;
   --field-base: #4cc8ef;
-  --field-ink: color-mix(in srgb, #121212 87%, #4cc8ef);
+  --field-ink: #121212;
+  --card-text: #F3F1F7;
   --card-fill: #1e1e24;
   --card-accent: #a78bfa;
-  --field-social-ink: #151d33;
+  --field-social-ink: #121212;
   --field-secondary-accent: #4cc8ef;
   --field-electric-accent: #f62485;
-  --theme: #121212;
+  --theme: var(--field-paper);
+  --primary: var(--card-text);
+  --content: var(--card-text);
   --entry: #1e1e24;
   --tertiary: #1e1e24;
 }
