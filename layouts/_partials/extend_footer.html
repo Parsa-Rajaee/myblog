@@ -1,0 +1,4 @@
+<canvas id="flow-field" aria-hidden="true"></canvas>
+{{- with resources.Get "js/flow-field.js" | minify | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}

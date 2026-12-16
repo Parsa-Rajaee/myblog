@@ -1,0 +1,28 @@
+#flow-field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .46;
+  /* Fade the linework out at the edges of the reading column. */
+  --page-edge: max(4%, (100% - var(--main-width)) / 2);
+  mask-image:
+    linear-gradient(to right, black, transparent var(--page-edge)),
+    linear-gradient(to left, black, transparent var(--page-edge)),
+    linear-gradient(to bottom, rgb(0 0 0 / 32%), transparent 12rem);
+}
+
+/* Leave a little more ink in the open space beside the RTL introduction. */
+body:has(.home-info) #flow-field {
+  mask-image: linear-gradient(105deg, black 5%, rgb(0 0 0 / 22%) 62%, #0009);
+}
+
+[data-theme="dark"] #flow-field {
+  filter: brightness(1.55);
+}
+
+@media print, (forced-colors: active) {
+  #flow-field { display: none; }
+}
