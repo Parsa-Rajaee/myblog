@@ -54,9 +54,10 @@ body:has(.post-grid) .header-nav {
    when needed to keep the 26px icons separate on narrow screens. */
 .home-field-socials {
   position: absolute;
-  left: 80.6818182%;
+  --field-social-width: max(24.5454545%, 120px);
+  left: min(80.6818182%, calc(100% - var(--field-social-width) / 2 - .45rem));
   top: 78.8990826%;
-  width: max(24.5454545%, 90px);
+  width: var(--field-social-width);
   transform: translate(-50%, -50%);
   z-index: 1;
   direction: ltr;
