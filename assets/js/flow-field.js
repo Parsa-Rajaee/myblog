@@ -38,14 +38,14 @@
       + corner(i + 1, j + 1, x - 1 + 2 * unskew, y - 1 + 2 * unskew));
   }
 
-  function terrain(x, y, h) {
-    const scale = 2.4 / Math.max(h, 150);
-    const u = x * scale, v = y * scale;
-    const px = u + 0.6 * noise(0.74 * u + 4, 0.74 * v + 3);
-    const py = v + 0.6 * noise(0.74 * u - 5, 0.74 * v + 8);
-    return noise(px, py)
-      + 0.43 * noise(px * 2.5 + 6, py * 2.5 - 2)
-      + 0.13 * noise(px * 6.25 - 3, py * 6.25 + 9);
+  // Charlotte Dann's octaval curl-noise demo, with the screenshot's settings.
+  const DERIVATIVE_SAMPLE = 0.001;
+  const frequency = 2.4;
+  const octaves = 3;
+  const lacunarity = 2.5;
+  const persistence = 0.5;
+  function noise2D(x, y) {
+    return noise(x, y);
   }
 
   if (!curves) return;
@@ -82,81 +82,96 @@
     ctx.fillStyle = color('base');
     ctx.fillRect(0, 0, w, h);
 
-    // Trace level sets of a warped noise surface rather than horizontal streamlines.
-    // Blend in a small hill around each link, so its neighbouring contours turn with it.
-    for (const o of obstacles) o.level = terrain(o.x, o.y, h);
-    function surface(x, y) {
-      const base = terrain(x, y, h);
-      let adjustment = 0, blendTotal = 0;
-      for (const o of obstacles) {
-        const d = Math.hypot(x - o.x, y - o.y);
-        const t = Math.max(0, Math.min(1, (d - o.r + 1) / 29));
-        const blend = 1 - t * t * (3 - 2 * t);
-        const hill = o.level + 0.32 - 0.012 * Math.max(0, d - o.r + 1);
-        adjustment += blend * (hill - base);
-        blendTotal += blend;
+    const units = Math.max(h, 160);
+    const centres = obstacles.map(o => ({ x: o.x / units, y: o.y / units }));
+    const getOctavalNoise = (x, y) => {
+      let val = 0;
+      let lacuna = frequency;
+      let opacity = 1;
+      for (let i = 0; i < octaves; i++) {
+        val += opacity * noise2D(x * lacuna, y * lacuna);
+        lacuna *= lacunarity;
+        opacity *= persistence;
       }
-      return base + adjustment / Math.max(1, blendTotal);
-    }
+      // A local lift bends nearby curl paths around each social link.
+      for (const o of centres) {
+        const d2 = ((x - o.x) * units) ** 2 + ((y - o.y) * units) ** 2;
+        if (d2 < 72 ** 2) {
+          const t = 1 - d2 / 72 ** 2;
+          val += 0.78 * t ** 4;
+        }
+      }
+      return val;
+    };
+
+    const getAngle = (x, y) => {
+      const x1 = getOctavalNoise(x + DERIVATIVE_SAMPLE, y);
+      const x2 = getOctavalNoise(x - DERIVATIVE_SAMPLE, y);
+      const y1 = getOctavalNoise(x, y + DERIVATIVE_SAMPLE);
+      const y2 = getOctavalNoise(x, y - DERIVATIVE_SAMPLE);
+      const xD = x2 - x1;
+      const yD = y2 - y1;
+      return Math.atan2(yD, xD);
+    };
 
     const blocked = (x, y) => obstacles.some(o => Math.hypot(x - o.x, y - o.y) < o.r - 1)
       || labels.some(r => x > r.left && x < r.right && y > r.top && y < r.bottom);
-    const cols = Math.ceil(w / 3), rows = Math.ceil(h / 3);
-    const dx = w / cols, dy = h / rows, stride = cols + 1;
-    const values = new Float32Array(stride * (rows + 1));
-    for (let y = 0; y <= rows; y++) {
-      for (let x = 0; x <= cols; x++) values[y * stride + x] = surface(x * dx, y * dy);
+    const cell = w < 480 ? 2.15 : 2.45;
+    const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+    const used = new Uint8Array(cols * rows);
+    const cellAt = (x, y) => Math.floor(y / cell) * cols + Math.floor(x / cell);
+    const visible = (x, y) => x >= 0 && x < w && y >= 0 && y < h && !blocked(x, y);
+    const step = 1.15;
+
+    function trace(x, y, sign) {
+      const points = [];
+      const sx = x, sy = y;
+      for (let i = 0; i < 360; i++) {
+        const a = getAngle(x / units, y / units) + Math.PI / 2;
+        const mx = x + sign * step * 0.5 * Math.cos(a);
+        const my = y + sign * step * 0.5 * Math.sin(a);
+        if (!visible(mx, my)) break;
+        const midAngle = getAngle(mx / units, my / units) + Math.PI / 2;
+        x += sign * step * Math.cos(midAngle);
+        y += sign * step * Math.sin(midAngle);
+        if (!visible(x, y) || used[cellAt(x, y)]) break;
+        points.push([x, y]);
+        if (i > 16 && Math.hypot(x - sx, y - sy) < step * 1.2) break;
+      }
+      return points;
     }
 
-    const paths = [[], []];
-    const spacing = 0.048;
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const i = y * stride + x;
-        const z = [values[i], values[i + 1], values[i + stride + 1], values[i + stride]];
-        const xx = x * dx, yy = y * dy;
-        const first = Math.ceil(Math.min(...z) / spacing);
-        const last = Math.floor(Math.max(...z) / spacing);
-        if (first > last) continue;
-        const corners = [[xx, yy], [xx + dx, yy], [xx + dx, yy + dy], [xx, yy + dy]];
-        for (let k = first; k <= last; k++) {
-          const threshold = k * spacing;
-          const points = [];
-          for (let edge = 0; edge < 4; edge++) {
-            const to = (edge + 1) % 4;
-            if ((z[edge] >= threshold) === (z[to] >= threshold)) continue;
-            const t = (threshold - z[edge]) / (z[to] - z[edge]);
-            const a = corners[edge], b = corners[to];
-            points.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
-          }
-          function segment(a, b) {
-            if (blocked(...a) || blocked(...b) || blocked((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) return;
-            paths[k % 5 === 0 ? 1 : 0].push(...a, ...b);
-          }
-          if (points.length === 2) segment(points[0], points[1]);
-          if (points.length === 4) {
-            const center = (z[0] + z[1] + z[2] + z[3]) / 4;
-            if ((center >= threshold) === (z[0] >= threshold)) {
-              segment(points[0], points[1]); segment(points[2], points[3]);
-            } else {
-              segment(points[0], points[3]); segment(points[1], points[2]);
-            }
-          }
-        }
+    const rand = generator(42261);
+    const seeds = [];
+    for (let y = 0; y < h; y += cell * 1.5) {
+      for (let x = 0; x < w; x += cell * 1.5) {
+        seeds.push([x + rand() * cell, y + rand() * cell]);
       }
     }
+    for (let i = seeds.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [seeds[i], seeds[j]] = [seeds[j], seeds[i]];
+    }
+
+    ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.strokeStyle = color('ink');
-    paths.forEach((lines, index) => {
-      ctx.globalAlpha = index ? 0.73 : 0.54;
-      ctx.lineWidth = index ? 1.28 : 0.8;
+    for (const [x, y] of seeds) {
+      if (!visible(x, y) || used[cellAt(x, y)]) continue;
+      const forward = trace(x, y, 1);
+      const closed = forward.length > 16 && Math.hypot(forward.at(-1)[0] - x, forward.at(-1)[1] - y) < step * 1.2;
+      const points = closed ? [[x, y], ...forward] : [...trace(x, y, -1).reverse(), [x, y], ...forward];
+      if (points.length < 5) continue;
+      ctx.globalAlpha = 0.4 + rand() * 0.36;
+      ctx.lineWidth = 0.65 + rand() * 0.64;
       ctx.beginPath();
-      for (let i = 0; i < lines.length; i += 4) {
-        ctx.moveTo(lines[i], lines[i + 1]);
-        ctx.lineTo(lines[i + 2], lines[i + 3]);
+      ctx.moveTo(...points[0]);
+      for (const [px, py] of points) {
+        ctx.lineTo(px, py);
+        used[cellAt(px, py)] = 1;
       }
       ctx.stroke();
-    });
+    }
   }
 
   function queueDraw() {
