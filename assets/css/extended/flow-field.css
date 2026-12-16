@@ -32,32 +32,28 @@ body:has(.post-grid) .header-nav {
 }
 
 .home-field {
-  margin-block: 1rem clamp(1.25rem, 1.22rem + 1.22vw, 2.25rem);
-}
-
-.home-field .home-info {
-  min-height: 0;
-  margin: 0;
+  margin-block: 1rem 1.25rem;
 }
 
 #field-curves {
-  display: none;
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(5.5rem, 19vw, 8rem);
+  background: var(--field-base);
+  pointer-events: none;
 }
 
-@media screen and (min-width: 64rem) and (hover: hover) {
-  .home-field {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--card-gap);
-  }
-
+@media (min-width: 48rem) {
   #field-curves {
-    display: block;
-    width: 40%;
-    aspect-ratio: 2 / 1;
-    pointer-events: none;
+    block-size: clamp(8rem, 18vw, 11rem);
   }
+}
+
+.home-posts-title {
+  color: var(--card-text);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-block: 0 .75rem;
 }
 
 .post-grid {
@@ -208,5 +204,6 @@ body:has(.post-grid) .header-nav {
 @media print, (forced-colors: active) {
   body, :root body.list { background: var(--theme); }
   .post-grid .post-entry { color: var(--primary); }
-  .post-grid .post-entry::before, #field-curves { display: none; }
+  .post-grid .post-entry::before, .home-field { display: none; }
+  .home-posts-title { color: var(--primary); }
 }

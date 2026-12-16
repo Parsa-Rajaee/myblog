@@ -3,9 +3,8 @@
   {{- if site.Params.profileMode.enabled }}
     {{- partial "index_profile.html" . }}
   {{- else }}
-    <div class="home-field">
-      {{- partial "home_info.html" . }}
-      <canvas id="field-curves" aria-hidden="true"></canvas>
+    <div class="home-field" aria-hidden="true">
+      <canvas id="field-curves"></canvas>
     </div>
   {{- end }}
 
@@ -13,6 +12,7 @@
   {{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true" }}
   {{- $paginator := .Paginate $pages }}
 
+  <h1 class="home-posts-title">آخرین نوشته‌ها</h1>
   <div class="post-grid">
     {{- range $paginator.Pages }}
       <article class="post-entry">
