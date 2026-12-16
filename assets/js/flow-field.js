@@ -138,10 +138,6 @@ function buildPermutationTable(random) {
   const canvas = document.getElementById('field-curves');
   if (!canvas) return;
   const root = document.documentElement;
-  const frame = canvas.closest('.home-field');
-  const controls = frame.querySelector('.home-field-controls');
-  const links = Array.from(frame.querySelectorAll('.home-field-socials a'));
-  const labels = Array.from(frame.querySelectorAll('.home-field-menu a'));
   const W = 440, H = 218, SEED = 8147;
   const FREQUENCY = 0.8, OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
   const EPS = 0.001;
@@ -170,27 +166,9 @@ function buildPermutationTable(random) {
     ctx.lineWidth = 1;
     ctx.lineCap = ctx.lineJoin = 'round';
 
-    const box = canvas.getBoundingClientRect();
-    const xAt = px => (px - box.left) * W / width;
-    const yAt = px => (px - box.top) * H / height;
-    const icons = links.map(link => {
-      const r = link.getBoundingClientRect();
-      return [xAt(r.left + r.width / 2), yAt(r.top + r.height / 2)];
-    });
-    const buttonFields = labels.map(link => {
-      const r = link.getBoundingClientRect();
-      const cx = xAt(r.left + r.width / 2), cy = yAt(r.top + r.height / 2);
-      return {
-        cx, cy,
-        left: xAt(r.left - 1), right: xAt(r.right + 1),
-        top: yAt(r.top + r.height / 2 - 12),
-        bottom: yAt(r.top + r.height / 2 + 12),
-        rx: Math.max(19, r.width * W / width * 0.39),
-        ry: Math.max(8, r.height * H / height * 0.34)
-      };
-    });
-    const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 9)
-      && !buttonFields.some(b => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);
+    // The D reference uses fixed landmarks; the CSS scales its live links with the print.
+    const icons = [[319, 172], [355, 172], [391, 172]];
+    const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < 9);
 
     function value(x, y) {
       let out = 0, lacuna = 1, opacity = 1;
@@ -202,13 +180,6 @@ function buildPermutationTable(random) {
       for (const [a, b] of icons) {
         const d2 = (x * W / FREQUENCY - a) ** 2 + (y * W / FREQUENCY - b) ** 2;
         out += 0.58 * Math.exp(-d2 / (2 * 16 ** 2));
-      }
-      // Wider, flatter disturbances make the same curl field turn around the text buttons.
-      for (const b of buttonFields) {
-        const dx = (x * W / FREQUENCY - b.cx) / b.rx;
-        const dy = (y * W / FREQUENCY - b.cy) / b.ry;
-        const d2 = dx * dx + dy * dy;
-        if (d2 < 20) out += 0.5 * Math.exp(-d2 / 2);
       }
       return out;
     }
@@ -256,7 +227,6 @@ function buildPermutationTable(random) {
   }
   const resize = new ResizeObserver(queueDraw);
   resize.observe(canvas);
-  if (controls) resize.observe(controls);
   new MutationObserver(queueDraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   queueDraw();
 })();

@@ -5,22 +5,11 @@
   {{- else }}
     <div class="home-field">
       <canvas id="field-curves" aria-hidden="true"></canvas>
-      <div class="home-field-controls">
-        {{- with site.Menus.main }}
-          <nav class="home-field-menu" aria-label="راهنمای سایت">
-            {{- range . }}
-              {{- if in (slice "about" "tags" "archives") .Identifier }}
-                <a href="{{ .URL }}">{{ .Name }}</a>
-              {{- end }}
-            {{- end }}
-          </nav>
-        {{- end }}
-        {{- if site.Params.socialIcons }}
-          <nav class="home-field-socials" aria-label="پیوندهای اجتماعی">
-            {{ partial "social_icons.html" (dict) }}
-          </nav>
-        {{- end }}
-      </div>
+      {{- if site.Params.socialIcons }}
+        <nav class="home-field-socials" aria-label="پیوندهای اجتماعی">
+          {{ partial "social_icons.html" (dict) }}
+        </nav>
+      {{- end }}
     </div>
   {{- end }}
 

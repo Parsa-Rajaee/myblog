@@ -34,97 +34,58 @@ body:has(.post-grid) .header-nav {
 }
 
 .home-field {
-  display: grid;
+  position: relative;
   min-inline-size: 0;
   isolation: isolate;
+  aspect-ratio: 440 / 218;
   margin-block: 1rem 1.25rem;
-}
-
-.home-field > * {
-  grid-area: 1 / 1;
-}
-
-body:has(.home-field) .header #menu {
-  display: none;
-}
-
-.home-field-controls {
-  --field-nav-inset: clamp(.75rem, 4vw, 2.5rem);
-  place-self: start right;
-  z-index: 1;
-  inline-size: min(18rem, calc(100% - var(--field-nav-inset) - var(--field-nav-inset)));
-  margin-block-start: clamp(.85rem, 3vw, 2rem);
-  margin-right: var(--field-nav-inset);
-}
-
-.home-field-menu {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.35rem, 1.6vw, .65rem);
-}
-
-.home-field-socials .social-icons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .1rem clamp(.25rem, 2.5vw, .85rem);
-  justify-content: center;
-  margin: .25rem 0 0;
-  padding: 0;
-}
-
-.home-field-menu a,
-.home-field-socials .social-icons a {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  min-block-size: 2.75rem;
-  padding-inline: .35rem;
-  color: var(--card-text);
-}
-
-.home-field-menu a {
-  position: relative;
-  isolation: isolate;
-  font-size: clamp(.85rem, 2.8vw, 1rem);
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-.home-field-socials .social-icons a {
-  inline-size: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-.home-field-menu a:hover {
-  text-decoration: underline;
-  text-underline-offset: .2em;
-}
-
-.home-field-controls a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
-}
-
-.home-field-socials .social-icons svg {
-  inline-size: 1.2rem;
-  block-size: 1.2rem;
 }
 
 #field-curves {
   display: block;
   inline-size: 100%;
-  block-size: clamp(15.75rem, 53vw, 17rem);
+  aspect-ratio: 440 / 218;
+  block-size: auto;
   background: var(--field-base);
   pointer-events: none;
 }
 
-@media (min-width: 48rem) {
-  #field-curves {
-    block-size: clamp(16rem, 26vw, 18rem);
-  }
+/* Option D uses a 440 by 218 canvas. This grid centres the three links
+   at (319,172), (355,172) and (391,172) on that print. */
+.home-field-socials {
+  position: absolute;
+  left: 68.4090909%;
+  top: 78.8990826%;
+  width: 24.5454545%;
+  transform: translateY(-50%);
+  z-index: 1;
+  direction: ltr;
+}
+
+.home-field-socials .social-icons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+}
+
+.home-field-socials .social-icons a {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  padding: 0;
+  color: var(--card-text);
+  background: none;
+}
+
+.home-field-socials .social-icons a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.home-field-socials .social-icons svg {
+  inline-size: 34%;
+  block-size: auto;
 }
 
 .home-posts-title {
@@ -155,7 +116,7 @@ body:has(.home-field) .header #menu {
 }
 
 /* Cut the corners of the fill only, leaving keyboard focus rings intact. */
-.post-grid .post-entry::before, .home-field-menu a::before, #field-curves {
+.post-grid .post-entry::before, #field-curves {
   --cut: transparent calc(var(--card-corner) - 1px), black var(--card-corner);
   mask-image: radial-gradient(circle at top left, var(--cut)),
     radial-gradient(circle at top right, var(--cut)),
@@ -164,7 +125,7 @@ body:has(.home-field) .header #menu {
   mask-composite: intersect;
 }
 
-.post-grid .post-entry::before, .home-field-menu a::before {
+.post-grid .post-entry::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -283,8 +244,9 @@ body:has(.home-field) .header #menu {
 @media print, (forced-colors: active) {
   body, :root body.list { background: var(--theme); }
   .post-grid .post-entry { color: var(--primary); }
-  .post-grid .post-entry::before, .home-field-menu a::before, #field-curves { display: none; }
-  .home-field-controls a { color: LinkText; }
-  .home-field-controls { margin-block: 0; }
+  .post-grid .post-entry::before, #field-curves { display: none; }
+  .home-field { aspect-ratio: auto; }
+  .home-field-socials { position: static; transform: none; width: min(100%, 8.25rem); }
+  .home-field-socials .social-icons a { color: LinkText; }
   .home-posts-title { color: var(--primary); }
 }
