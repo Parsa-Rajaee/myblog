@@ -296,3 +296,27 @@ body:has(.post-grid) .header-nav {
   :root .post-single .related-posts a { text-decoration-color: var(--field-electric-accent); }
   :root .post-tags a::before { color: var(--field-secondary-accent); }
 }
+
+/* In light mode the artwork bleeds off the right edge, not the reading column. */
+:root:not([data-theme="dark"]) {
+  --field-base: #F3F1F7;
+  --field-social-ink: #121212;
+}
+
+@media screen and (forced-colors: none) {
+  :root:not([data-theme="dark"]) .home-field {
+    --field-crop: clamp(2.5rem, 12vw, 8rem);
+    width: min(36rem, 83vw);
+    aspect-ratio: auto;
+    margin-block: 0 .85rem;
+    margin-left: auto;
+    margin-right: calc((100% - 100vw) / 2);
+    overflow: clip;
+  }
+
+  :root:not([data-theme="dark"]) #field-curves {
+    width: calc(100% + var(--field-crop));
+    margin-left: 0;
+    margin-right: calc(0px - var(--field-crop));
+  }
+}
