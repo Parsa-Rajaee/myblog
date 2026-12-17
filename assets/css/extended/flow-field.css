@@ -162,12 +162,15 @@ body:has(.post-grid) .header-nav {
 
 .post-grid .entry-link {
   position: static;
-  display: flex;
-  align-items: center;
-  gap: .4rem;
+  display: block;
   margin-top: auto;
   color: inherit;
   font-size: 1rem;
+}
+
+.post-grid .entry-link svg {
+  margin-inline-start: .4rem;
+  vertical-align: middle;
 }
 
 .post-grid .post-tags + .entry-link {
@@ -239,7 +242,7 @@ body:has(.post-grid) .header-nav {
 /* Neutral reading surfaces with the approved electric accents. */
 :root, :root body {
   --field-paper: #FFFFFF;
-  --field-base: #F3F1F7;
+  --field-base: hsl(182 23% 73%);
   --field-ink: #121212;
   --field-ink-opacity: .18;
   --card-text: #121212;
@@ -257,7 +260,7 @@ body:has(.post-grid) .header-nav {
 
 :root[data-theme="dark"], :root[data-theme="dark"] body {
   --field-paper: #121212;
-  --field-base: #1E1E24;
+  --field-base: hsl(188 33% 37%);
   --field-ink: #F3F1F7;
   --field-ink-opacity: .18;
   --card-text: #F3F1F7;
@@ -274,6 +277,15 @@ body:has(.post-grid) .header-nav {
 }
 
 @media screen and (forced-colors: none) {
+  .menu a,
+  .menu .active,
+  .post-grid .entry-link,
+  .post-grid .post-tags a,
+  .post-single .post-tags a {
+    text-decoration: underline 2px var(--field-electric-accent);
+    text-underline-offset: .3em;
+  }
+
   :root .menu .active,
   :root .post-single .post-content a:not(.anchor),
   :root .post-single .related-posts a { text-decoration-color: var(--field-electric-accent); }
