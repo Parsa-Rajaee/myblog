@@ -164,9 +164,6 @@ function buildPermutationTable(random) {
     canvas.height = Math.round(height * ratio);
     ctx.scale(canvas.width / W, canvas.height / H);
     const palette = getComputedStyle(root);
-    const clean = root.dataset.theme !== 'dark';
-    const maxSteps = clean ? 120 : 40;
-    const minPoints = clean ? 13 : 3;
     const background = palette.getPropertyValue('--field-base').trim();
     const colors = ['#3A0BA3', '#7109B6', '#4360ED', '#4CC8EF', '#F62485'];
     const bins = 80;
@@ -175,8 +172,10 @@ function buildPermutationTable(random) {
       return 'color-mix(in oklab, ' + colors[j] + ' ' + (100 * (1 - t + j)) +
         '%, ' + colors[(j + 1) % colors.length] + ')';
     });
-    ctx.lineWidth = clean ? 1.65 : 1;
-    ctx.lineCap = ctx.lineJoin = 'round';
+    // Crisp strokes over the original, unthinned curl-noise field.
+    ctx.lineWidth = 1.15;
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'bevel';
 
     // Follow the icon centres if the row needs extra room on a narrow phone.
     const box = canvas.getBoundingClientRect();
@@ -227,63 +226,25 @@ function buildPermutationTable(random) {
     const initial = (x, y) => 1.15 * x / W + 0.33 * y / H
       + 0.26 * noise2D(x / 117 + 15, y / 117 - 8);
     const tracks = [];
-    // Space light-mode streamlines in drawing units instead of overprinting
-    // thousands of nearby paths. Bin accepted points for local distance checks.
-    const spacing = 5.6, cells = new Map();
-    const cellKey = (x, y) => x + ':' + y;
-    function remember(point) {
-      const key = cellKey(Math.floor(point.x / spacing), Math.floor(point.y / spacing));
-      if (!cells.has(key)) cells.set(key, []);
-      cells.get(key).push(point);
-    }
-    function crowded(x, y) {
-      const a = Math.floor(x / spacing), b = Math.floor(y / spacing);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const cell = cells.get(cellKey(a + dx, b + dy));
-        if (cell?.some(p => (p.x - x) ** 2 + (p.y - y) ** 2 < spacing ** 2)) return true;
-      }
-      return false;
-    }
     for (const [u, v] of seeds) {
-      let sx = u * W, sy = v * H;
-      if (clean) {
-        const usable = (x, y) => x >= -5 && x <= W + 5 && y >= -5 && y <= H + 5
-          && clear(x, y) && !crowded(x, y);
-        if (!usable(sx, sy)) continue;
-        // Start upstream so a seed in the middle doesn't create a short dash.
-        for (let j = 0; j < maxSteps / 2; j++) {
-          const a = angle(sx, sy);
-          const mid = angle(sx - Math.cos(a) * step / 2, sy - Math.sin(a) * step / 2);
-          const x = sx - Math.cos(mid) * step, y = sy - Math.sin(mid) * step;
-          if (!usable(x, y)) break;
-          sx = x; sy = y;
-        }
-      }
+      const sx = u * W, sy = v * H;
       let x = sx, y = sy;
-      const runs = [], samples = new Float32Array(frames + maxSteps + 1);
+      const runs = [], samples = new Float32Array(frames + 41);
       let run = [];
-      for (let i = 0; i <= maxSteps; i++) {
+      for (let i = 0; i <= 40; i++) {
         samples[frames + i] = initial(x, y);
-        const visible = x >= -5 && x <= W + 5 && y >= -5 && y <= H + 5 && clear(x, y);
-        const separated = !clean || (!crowded(x, y) &&
-          !runs.length && !run.some((p, index) => index < run.length - 4 &&
-            (p.x - x) ** 2 + (p.y - y) ** 2 < spacing ** 2));
-        if (visible && separated) {
+        if (x >= -5 && x <= W + 5 && y >= -5 && y <= H + 5 && clear(x, y)) {
           run.push({ x, y, i: frames + i });
         } else if (run.length) {
-          if (run.length >= minPoints) runs.push(run);
+          if (run.length > 2) runs.push(run);
           run = [];
-          if (clean) break;
-        } else if (clean) {
-          break;
         }
         const a = angle(x, y);
         x += Math.cos(a) * step;
         y += Math.sin(a) * step;
       }
-      if (run.length >= minPoints) runs.push(run);
+      if (run.length > 2) runs.push(run);
       if (!runs.length) continue;
-      if (clean) for (const line of runs) for (const point of line) remember(point);
       x = sx; y = sy;
       for (let i = frames - 1; i >= 0; i--) {
         const a = angle(x, y);
@@ -299,7 +260,7 @@ function buildPermutationTable(random) {
       ctx.globalAlpha = 1;
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = clean ? 0.96 : 0.55;
+      ctx.globalAlpha = 0.88;
       const bands = Array.from({ length: bins }, () => new Path2D());
       for (const { runs, samples } of tracks) for (const run of runs) {
         let previous = -1;
