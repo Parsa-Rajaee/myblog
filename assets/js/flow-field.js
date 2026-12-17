@@ -139,7 +139,7 @@ function buildPermutationTable(random) {
   if (!canvas) return;
   const root = document.documentElement;
   const W = 440, H = 218, SEED = 8147;
-  const FREQUENCY = 0.8, OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
+  const FREQUENCY = 1.14, OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
   const EPS = 0.001;
   function rng(seed) {
     return () => {
@@ -212,7 +212,7 @@ function buildPermutationTable(random) {
     // The curl field is perpendicular to the gradient of value(x,y).
     // Trace level sets of that same potential once, instead of overpainting
     // thousands of overlapping short trajectories.
-    const spacing = 2.5;
+    const spacing = 2;
     const nx = Math.ceil(W / spacing) + 2, ny = Math.ceil(H / spacing) + 2;
     const grid = new Float32Array(nx * ny);
     let minimum = Infinity, maximum = -Infinity;
@@ -223,7 +223,8 @@ function buildPermutationTable(random) {
       maximum = Math.max(maximum, z);
     }
     const contours = [];
-    for (let level = Math.ceil(minimum / 0.048) * 0.048 + 0.00001; level < maximum; level += 0.048) {
+    const contourInterval = 0.043;
+    for (let level = Math.ceil(minimum / contourInterval) * contourInterval + 0.00001; level < maximum; level += contourInterval) {
       const nodes = new Map(), links = [];
       function crossing(a, b) {
         const key = Math.min(a, b) * 2 + Number(Math.abs(a - b) !== 1);
