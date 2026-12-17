@@ -173,7 +173,7 @@ function buildPermutationTable(random) {
         '%, ' + colors[(j + 1) % colors.length] + ')';
     });
     // Crisp strokes over the original, unthinned curl-noise field.
-    ctx.lineWidth = 1.15;
+    ctx.lineWidth = 1.3;
     ctx.lineCap = 'square';
     ctx.lineJoin = 'bevel';
 
@@ -209,66 +209,124 @@ function buildPermutationTable(random) {
       return Math.atan2(yD, xD) - Math.PI / 2;
     }
 
-    const rand = rng(SEED ^ 0x91678), seeds = [];
-    function add(x, y, gap = 0.01) {
-      if (!seeds.some(([a, b]) => (x - a) ** 2 + (y - b) ** 2 < gap ** 2)) seeds.push([x, y]);
+    // The curl field is perpendicular to the gradient of value(x,y).
+    // Trace level sets of that same potential once, instead of overpainting
+    // thousands of overlapping short trajectories.
+    const spacing = 2.5;
+    const nx = Math.ceil(W / spacing) + 2, ny = Math.ceil(H / spacing) + 2;
+    const grid = new Float32Array(nx * ny);
+    let minimum = Infinity, maximum = -Infinity;
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+      const z = value((x - 1) * spacing * FREQUENCY / W, (y - 1) * spacing * FREQUENCY / W);
+      grid[y * nx + x] = z;
+      minimum = Math.min(minimum, z);
+      maximum = Math.max(maximum, z);
     }
-    for (let i = 0; i < 2000; i++) add(1.2 * rand() - 0.1, 1.2 * rand() - 0.1);
-    for (const [cx, cy] of icons) {
-      for (let i = 0; i < 58; i++) {
-        const a = rand() * 2 * Math.PI, r = 11 + 23 * rand();
-        add((cx + r * Math.cos(a)) / W, (cy + r * Math.sin(a)) / H, 0.0085);
+    const contours = [];
+    for (let level = Math.ceil(minimum / 0.048) * 0.048 + 0.00001; level < maximum; level += 0.048) {
+      const nodes = new Map(), links = [];
+      function crossing(a, b) {
+        const key = Math.min(a, b) * 2 + Number(Math.abs(a - b) !== 1);
+        if (!nodes.has(key)) {
+          const t = (level - grid[a]) / (grid[b] - grid[a]);
+          nodes.set(key, {
+            x: (a % nx - 1 + t * (b % nx - a % nx)) * spacing,
+            y: (Math.floor(a / nx) - 1 + t * (Math.floor(b / nx) - Math.floor(a / nx))) * spacing,
+            links: []
+          });
+        }
+        return nodes.get(key);
       }
+      function connect(a, b) {
+        const link = { a, b, used: false };
+        links.push(link);
+        a.links.push(link); b.links.push(link);
+      }
+      for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+        const a = y * nx + x, c = a + nx + 1;
+        const ids = [a, a + 1, c, c - 1], cuts = [];
+        for (let i = 0; i < 4; i++) {
+          const u = ids[i], v = ids[(i + 1) % 4];
+          if ((grid[u] > level) !== (grid[v] > level)) cuts.push(crossing(u, v));
+        }
+        if (cuts.length === 2) connect(cuts[0], cuts[1]);
+        else if (cuts.length === 4) {
+          const q = ids.map(i => grid[i] - level);
+          if (q[0] * q[2] >= q[1] * q[3]) {
+            connect(cuts[0], cuts[1]); connect(cuts[2], cuts[3]);
+          } else {
+            connect(cuts[0], cuts[3]); connect(cuts[1], cuts[2]);
+          }
+        }
+      }
+      function trace(node) {
+        const points = [node];
+        let link;
+        while ((link = node.links.find(l => !l.used))) {
+          link.used = true;
+          node = link.a === node ? link.b : link.a;
+          points.push(node);
+        }
+        if (points.length > 3) contours.push(points);
+      }
+      for (const node of nodes.values()) if (node.links.length === 1) trace(node);
+      for (const link of links) if (!link.used) trace(link.a);
     }
-    // Solve C_t + v · grad(C) = 0 along the existing streamlines:
-    // each fixed segment takes its color from where it came from upstream.
-    // Keep the seed field continuous across paths and unwrapped for interpolation.
+
+    // Sample the original color field upstream along each contour.
     const initial = (x, y) => 1.15 * x / W + 0.33 * y / H
       + 0.26 * noise2D(x / 117 + 15, y / 117 - 8);
     const tracks = [];
-    for (const [u, v] of seeds) {
-      const sx = u * W, sy = v * H;
-      let x = sx, y = sy;
-      const runs = [], samples = new Float32Array(frames + 41);
+    for (const path of contours) {
+      const n = Math.floor(path.length / 2), a = path[n - 1], b = path[n];
+      const heading = angle(a.x, a.y);
+      if ((b.x - a.x) * Math.cos(heading) + (b.y - a.y) * Math.sin(heading) < 0) path.reverse();
+      const arc = [0];
+      for (let i = 1; i < path.length; i++) {
+        arc.push(arc[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y));
+      }
+      const length = arc[arc.length - 1];
+      if (length < 15) continue;
+      const closed = path[0] === path[path.length - 1];
+      const samples = [];
+      let j = 1, x = path[0].x, y = path[0].y;
+      const pre = new Float32Array(frames);
+      if (!closed) for (let i = frames - 1; i >= 0; i--) {
+        const a = angle(x, y), mid = angle(x - Math.cos(a) * step / 2, y - Math.sin(a) * step / 2);
+        x -= Math.cos(mid) * step; y -= Math.sin(mid) * step;
+        pre[i] = initial(x, y);
+      }
+      const count = Math.ceil(length / step), increment = length / count;
+      const runs = [];
       let run = [];
-      for (let i = 0; i <= 40; i++) {
-        samples[frames + i] = initial(x, y);
-        if (x >= -5 && x <= W + 5 && y >= -5 && y <= H + 5 && clear(x, y)) {
-          run.push({ x, y, i: frames + i });
-        } else if (run.length) {
-          if (run.length > 2) runs.push(run);
-          run = [];
-        }
-        const a = angle(x, y);
-        x += Math.cos(a) * step;
-        y += Math.sin(a) * step;
+      for (let i = 0; i <= count; i++) {
+        const distance = i * increment;
+        while (j < arc.length - 1 && arc[j] < distance) j++;
+        const t = (distance - arc[j - 1]) / (arc[j] - arc[j - 1] || 1);
+        const a = path[j - 1], b = path[j];
+        const x = a.x + t * (b.x - a.x), y = a.y + t * (b.y - a.y);
+        samples.push(initial(x, y));
+        if (clear(x, y)) run.push({x, y, i});
+        else if (run.length) { if (run.length > 1) runs.push(run); run = []; }
       }
-      if (run.length > 2) runs.push(run);
-      if (!runs.length) continue;
-      x = sx; y = sy;
-      for (let i = frames - 1; i >= 0; i--) {
-        const a = angle(x, y);
-        const mid = angle(x - Math.cos(a) * step / 2, y - Math.sin(a) * step / 2);
-        x -= Math.cos(mid) * step;
-        y -= Math.sin(mid) * step;
-        samples[i] = initial(x, y);
-      }
-      tracks.push({ runs, samples });
+      if (run.length > 1) runs.push(run);
+      tracks.push({ runs, samples, pre, count, closed });
     }
 
     function render(travel) {
       ctx.globalAlpha = 1;
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = 0.88;
       const bands = Array.from({ length: bins }, () => new Path2D());
-      for (const { runs, samples } of tracks) for (const run of runs) {
+      for (const { runs, samples, pre, count, closed } of tracks) for (const run of runs) {
         let previous = -1;
         for (let j = 1; j < run.length; j++) {
           const a = run[j - 1], b = run[j];
           const back = a.i + 0.5 - travel;
           const k = Math.floor(back), fraction = back - k;
-          const phase = samples[k] * (1 - fraction) + samples[k + 1] * fraction;
+          const c0 = closed ? samples[((k % count) + count) % count] : k < 0 ? pre[frames + k] : samples[k];
+          const c1 = closed ? samples[(((k + 1) % count) + count) % count] : k + 1 < 0 ? pre[frames + k + 1] : samples[k + 1];
+          const phase = c0 * (1 - fraction) + c1 * fraction;
           const index = Math.floor(bins * (phase - Math.floor(phase)));
           const path = bands[index];
           if (index !== previous) path.moveTo(a.x, a.y);
