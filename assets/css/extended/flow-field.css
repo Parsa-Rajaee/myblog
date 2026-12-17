@@ -31,6 +31,13 @@ body:has(.post-grid) .header-nav {
   aspect-ratio: 440 / 218;
   block-size: auto;
   background: var(--field-base);
+  /* Bevel opposite corners without clipping the social links. */
+  --field-bevel: clamp(1rem, 6vw, 3rem);
+  clip-path: polygon(
+    var(--field-bevel) 0, 100% 0,
+    100% calc(100% - var(--field-bevel)),
+    calc(100% - var(--field-bevel)) 100%, 0 100%, 0 var(--field-bevel)
+  );
   pointer-events: none;
 }
 
@@ -101,7 +108,7 @@ body:has(.post-grid) .header-nav {
 }
 
 /* Cut the corners of the fill only, leaving keyboard focus rings intact. */
-.post-grid .post-entry::before, #field-curves {
+.post-grid .post-entry::before {
   --cut: transparent calc(var(--card-corner) - 1px), black var(--card-corner);
   mask-image: radial-gradient(circle at top left, var(--cut)),
     radial-gradient(circle at top right, var(--cut)),
