@@ -161,13 +161,34 @@ function buildPermutationTable(random) {
     const palette = getComputedStyle(root);
     ctx.fillStyle = palette.getPropertyValue('--field-base').trim();
     ctx.fillRect(0, 0, W, H);
-    const gradient = ctx.createLinearGradient(0, 0, W, 0);
-    const stops = [[0, 'violet'], [0.29, 'blue'], [0.46, 'cyan'],
-      [0.71, 'blue'], [0.88, 'cyan'], [1, 'rose']];
-    for (const [position, color] of stops) {
-      gradient.addColorStop(position, palette.getPropertyValue('--field-ink-' + color).trim());
+    // An undirected stroke has the same color in either direction:
+    // t = dy² / (dx² + dy²), from violet at 0 to cyan at 1.
+    const stops = ['violet', 'blue', 'cyan'].map(name => {
+      const hex = palette.getPropertyValue('--field-ink-' + name).trim();
+      const rgb = Number.parseInt(hex.slice(1), 16);
+      return [rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255];
+    });
+    const steps = 64;
+    const bands = Array.from({ length: steps + 1 }, (_, i) => {
+      const half = i < steps / 2 ? 0 : 1, mix = i / (steps / 2) - half;
+      const rgb = stops[half].map((c, k) => Math.round(c + mix * (stops[half + 1][k] - c)));
+      return { path: new Path2D(), color: 'rgb(' + rgb.join(',') + ')' };
+    });
+    function colorRun(points) {
+      if (points.length < 3) return;
+      let previousBand = -1;
+      for (let i = 1; i < points.length; i++) {
+        const [ax, ay] = points[i - 1], [bx, by] = points[i];
+        const dx = bx - ax, dy = by - ay;
+        const norm2 = dx * dx + dy * dy;
+        if (!(norm2 > 0)) continue;
+        const index = Math.round(steps * dy * dy / norm2);
+        const path = bands[index].path;
+        if (index !== previousBand) path.moveTo(ax, ay);
+        path.lineTo(bx, by);
+        previousBand = index;
+      }
     }
-    ctx.strokeStyle = gradient;
     ctx.globalAlpha = 0.48;
     ctx.lineWidth = 1;
     ctx.lineCap = ctx.lineJoin = 'round';
@@ -216,21 +237,24 @@ function buildPermutationTable(random) {
       }
     }
     for (const [u, v] of seeds) {
-      let x = u * W, y = v * H, count = 0;
-      ctx.beginPath();
+      let x = u * W, y = v * H;
+      const run = [];
       for (let i = 0; i <= 40; i++) {
         if (x >= -5 && x <= W + 5 && y >= -5 && y <= H + 5 && clear(x, y)) {
-          if (count++ === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        } else if (count) {
-          if (count > 2) ctx.stroke();
-          ctx.beginPath();
-          count = 0;
+          run.push([x, y]);
+        } else if (run.length) {
+          colorRun(run);
+          run.length = 0;
         }
         const a = angle(x, y);
         x += Math.cos(a) * W * 0.005;
         y += Math.sin(a) * W * 0.005;
       }
-      if (count > 2) ctx.stroke();
+      colorRun(run);
+    }
+    for (const { path, color } of bands) {
+      ctx.strokeStyle = color;
+      ctx.stroke(path);
     }
   }
 
