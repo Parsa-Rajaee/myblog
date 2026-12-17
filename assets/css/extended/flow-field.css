@@ -1,4 +1,10 @@
 :root {
+  --field-base: #121212;
+  --field-ink-violet: #7109B6;
+  --field-ink-blue: #4360ED;
+  --field-ink-cyan: #4CC8EF;
+  --field-ink-rose: #C21D6C;
+  --field-social-ink: #F3F1F7;
   --card-corner: clamp(.63rem, .62rem + .15vw, .75rem);
   --card-gap: clamp(.94rem, .87rem + 2.52vw, 3rem);
   --post-grid-columns: minmax(0, 1fr);
@@ -249,13 +255,9 @@ body:has(.post-grid) .header-nav {
 /* Neutral reading surfaces with the approved electric accents. */
 :root, :root body {
   --field-paper: #FFFFFF;
-  --field-base: #4CC8EF;
-  --field-ink: #121212;
-  --field-ink-opacity: .18;
   --card-text: #121212;
   --card-fill: #F3F1F7;
   --card-accent: #7109B6;
-  --field-social-ink: #121212;
   --field-secondary-accent: #4360ED;
   --field-electric-accent: #C21D6C;
   --theme: var(--field-paper);
@@ -267,13 +269,9 @@ body:has(.post-grid) .header-nav {
 
 :root[data-theme="dark"], :root[data-theme="dark"] body {
   --field-paper: #121212;
-  --field-base: #167899;
-  --field-ink: #F3F1F7;
-  --field-ink-opacity: .18;
   --card-text: #F3F1F7;
   --card-fill: #1E1E24;
   --card-accent: #A78BFA;
-  --field-social-ink: #F3F1F7;
   --field-secondary-accent: #4CC8EF;
   --field-electric-accent: #F62485;
   --theme: var(--field-paper);
