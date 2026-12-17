@@ -165,7 +165,6 @@ function buildPermutationTable(random) {
     ctx.scale(canvas.width / W, canvas.height / H);
     const palette = getComputedStyle(root);
     const clean = root.dataset.theme !== 'dark';
-    const octaves = clean ? 3 : OCTAVES;
     const maxSteps = clean ? 120 : 40;
     const minPoints = clean ? 13 : 3;
     const background = palette.getPropertyValue('--field-base').trim();
@@ -192,7 +191,7 @@ function buildPermutationTable(random) {
 
     function value(x, y) {
       let out = 0, lacuna = 1, opacity = 1;
-      for (let i = 0; i < octaves; i++) {
+      for (let i = 0; i < OCTAVES; i++) {
         out += opacity * noise2D(x * lacuna, y * lacuna);
         lacuna *= LACUNARITY;
         opacity *= PERSISTENCE;
