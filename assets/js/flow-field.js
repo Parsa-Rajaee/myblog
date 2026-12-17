@@ -149,7 +149,12 @@ function buildPermutationTable(random) {
   }
   const noise2D = createNoise2D(rng(SEED));
 
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const frames = 26, duration = 4800, step = W * 0.005;
+  let animation = 0;
+
   function draw() {
+    cancelAnimationFrame(animation);
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return;
     const ctx = canvas.getContext('2d');
@@ -159,37 +164,14 @@ function buildPermutationTable(random) {
     canvas.height = Math.round(height * ratio);
     ctx.scale(canvas.width / W, canvas.height / H);
     const palette = getComputedStyle(root);
-    ctx.fillStyle = palette.getPropertyValue('--field-base').trim();
-    ctx.fillRect(0, 0, W, H);
-    // An undirected stroke has the same color in either direction:
-    // t = dy² / (dx² + dy²), from violet at 0 to cyan at 1.
-    const stops = ['violet', 'blue', 'cyan'].map(name => {
-      const hex = palette.getPropertyValue('--field-ink-' + name).trim();
-      const rgb = Number.parseInt(hex.slice(1), 16);
-      return [rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255];
+    const background = palette.getPropertyValue('--field-base').trim();
+    const colors = ['#3A0BA3', '#7109B6', '#4360ED', '#4CC8EF', '#F62485'];
+    const bins = 80;
+    const swatches = Array.from({ length: bins }, (_, i) => {
+      const t = i * colors.length / bins, j = Math.floor(t);
+      return 'color-mix(in oklab, ' + colors[j] + ' ' + (100 * (1 - t + j)) +
+        '%, ' + colors[(j + 1) % colors.length] + ')';
     });
-    const steps = 64;
-    const bands = Array.from({ length: steps + 1 }, (_, i) => {
-      const half = i < steps / 2 ? 0 : 1, mix = i / (steps / 2) - half;
-      const rgb = stops[half].map((c, k) => Math.round(c + mix * (stops[half + 1][k] - c)));
-      return { path: new Path2D(), color: 'rgb(' + rgb.join(',') + ')' };
-    });
-    function colorRun(points) {
-      if (points.length < 3) return;
-      let previousBand = -1;
-      for (let i = 1; i < points.length; i++) {
-        const [ax, ay] = points[i - 1], [bx, by] = points[i];
-        const dx = bx - ax, dy = by - ay;
-        const norm2 = dx * dx + dy * dy;
-        if (!(norm2 > 0)) continue;
-        const index = Math.round(steps * dy * dy / norm2);
-        const path = bands[index].path;
-        if (index !== previousBand) path.moveTo(ax, ay);
-        path.lineTo(bx, by);
-        previousBand = index;
-      }
-    }
-    ctx.globalAlpha = 0.48;
     ctx.lineWidth = 1;
     ctx.lineCap = ctx.lineJoin = 'round';
 
@@ -236,26 +218,84 @@ function buildPermutationTable(random) {
         add((cx + r * Math.cos(a)) / W, (cy + r * Math.sin(a)) / H, 0.0085);
       }
     }
+    // Solve C_t + v · grad(C) = 0 along the existing streamlines:
+    // each fixed segment takes its color from where it came from upstream.
+    // Keep the seed field continuous across paths and unwrapped for interpolation.
+    const initial = (x, y) => 1.15 * x / W + 0.33 * y / H
+      + 0.26 * noise2D(x / 117 + 15, y / 117 - 8);
+    const tracks = [];
     for (const [u, v] of seeds) {
-      let x = u * W, y = v * H;
-      const run = [];
+      const sx = u * W, sy = v * H;
+      let x = sx, y = sy;
+      const runs = [], samples = new Float32Array(frames + 41);
+      let run = [];
       for (let i = 0; i <= 40; i++) {
+        samples[frames + i] = initial(x, y);
         if (x >= -5 && x <= W + 5 && y >= -5 && y <= H + 5 && clear(x, y)) {
-          run.push([x, y]);
+          run.push({ x, y, i: frames + i });
         } else if (run.length) {
-          colorRun(run);
-          run.length = 0;
+          if (run.length > 2) runs.push(run);
+          run = [];
         }
         const a = angle(x, y);
-        x += Math.cos(a) * W * 0.005;
-        y += Math.sin(a) * W * 0.005;
+        x += Math.cos(a) * step;
+        y += Math.sin(a) * step;
       }
-      colorRun(run);
+      if (run.length > 2) runs.push(run);
+      if (!runs.length) continue;
+      x = sx; y = sy;
+      for (let i = frames - 1; i >= 0; i--) {
+        const a = angle(x, y);
+        const mid = angle(x - Math.cos(a) * step / 2, y - Math.sin(a) * step / 2);
+        x -= Math.cos(mid) * step;
+        y -= Math.sin(mid) * step;
+        samples[i] = initial(x, y);
+      }
+      tracks.push({ runs, samples });
     }
-    for (const { path, color } of bands) {
-      ctx.strokeStyle = color;
-      ctx.stroke(path);
+
+    function render(travel) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 0.55;
+      const bands = Array.from({ length: bins }, () => new Path2D());
+      for (const { runs, samples } of tracks) for (const run of runs) {
+        let previous = -1;
+        for (let j = 1; j < run.length; j++) {
+          const a = run[j - 1], b = run[j];
+          const back = a.i + 0.5 - travel;
+          const k = Math.floor(back), fraction = back - k;
+          const phase = samples[k] * (1 - fraction) + samples[k + 1] * fraction;
+          const index = Math.floor(bins * (phase - Math.floor(phase)));
+          const path = bands[index];
+          if (index !== previous) path.moveTo(a.x, a.y);
+          path.lineTo(b.x, b.y);
+          previous = index;
+        }
+      }
+      for (let i = 0; i < bins; i++) {
+        ctx.strokeStyle = swatches[i];
+        ctx.stroke(bands[i]);
+      }
     }
+
+    if (reducedMotion.matches) {
+      render(frames);
+      return;
+    }
+    const started = performance.now();
+    let last = started;
+    render(0);
+    function tick(now) {
+      const elapsed = Math.max(0, now - started);
+      if (now - last >= 65 || elapsed >= duration) {
+        render(frames * Math.min(elapsed / duration, 1));
+        last = now;
+      }
+      if (elapsed < duration) animation = requestAnimationFrame(tick);
+    }
+    animation = requestAnimationFrame(tick);
   }
 
   let pending = 0;
@@ -264,6 +304,7 @@ function buildPermutationTable(random) {
   }
   const resize = new ResizeObserver(queueDraw);
   resize.observe(canvas);
+  reducedMotion.addEventListener('change', queueDraw);
   new MutationObserver(queueDraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   queueDraw();
 })();
