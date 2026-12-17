@@ -297,23 +297,23 @@ body:has(.post-grid) .header-nav {
   :root .post-tags a::before { color: var(--field-secondary-accent); }
 }
 
-/* Light artwork uses the same centered column as the dark theme. */
+/* Light artwork colors; layout is shared by both themes. */
 :root:not([data-theme="dark"]) {
   --field-base: #F3F1F7;
   --field-social-ink: #121212;
 }
 
 @media screen and (forced-colors: none) {
-  :root:not([data-theme="dark"]) body:has(.home-field) .header-nav > .menu {
+  body:has(.home-field) .header-nav > .menu {
     flex-basis: 100%;
     line-height: 2.75rem;
   }
 
-  :root:not([data-theme="dark"]) .main:has(> .home-field) {
+  .main:has(> .home-field) {
     padding-block-start: 0;
   }
 
-  :root:not([data-theme="dark"]) .home-field {
+  .home-field {
     margin-block-start: .125rem;
   }
 }
