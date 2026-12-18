@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="188" height="160" viewBox="0 0 188 160">
+  <defs>
+    <path id="hatch" d="M-11-8H10M-12-4H11M-12 0H12M-11 4H12M-10 8H11"/>
+  </defs>
+  <g stroke="#819b99" stroke-opacity=".08" stroke-width=".85" fill="none">
+    <use href="#hatch" transform="translate(22 27) rotate(35)"/>
+    <use href="#hatch" transform="translate(65 16) rotate(75)"/>
+    <use href="#hatch" transform="translate(91 39) rotate(-23)"/>
+    <use href="#hatch" transform="translate(116 31) rotate(28)"/>
+    <use href="#hatch" transform="translate(164 18) rotate(-56)"/>
+    <use href="#hatch" transform="translate(43 75) rotate(-18)"/>
+    <use href="#hatch" transform="translate(49 70) rotate(80)"/>
+    <use href="#hatch" transform="translate(87 86) rotate(50)"/>
+    <use href="#hatch" transform="translate(138 68) rotate(39)"/>
+    <use href="#hatch" transform="translate(167 94) rotate(77)"/>
+    <use href="#hatch" transform="translate(23 127) rotate(28)"/>
+    <use href="#hatch" transform="translate(64 130) rotate(-74)"/>
+    <use href="#hatch" transform="translate(109 117) rotate(-39)"/>
+    <use href="#hatch" transform="translate(121 128) rotate(5)"/>
+    <use href="#hatch" transform="translate(161 142) rotate(-15)"/>
+  </g>
+</svg>

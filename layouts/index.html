@@ -3,34 +3,67 @@
   {{- if site.Params.profileMode.enabled }}
     {{- partial "index_profile.html" . }}
   {{- else }}
-    {{- partial "home_info.html" . }}
+    <div class="home-field">
+      <canvas id="field-curves" aria-hidden="true"></canvas>
+      {{- if site.Params.socialIcons }}
+        <nav class="home-field-socials" aria-label="پیوندهای اجتماعی">
+          <div class="social-icons">
+            {{- range site.Params.socialIcons }}
+              <a href="{{ trim .url " " | safeURL }}" target="_blank" rel="noopener noreferrer me"
+                 aria-label="{{ .title | default (.name | title) }}">
+                {{- if in (slice "email" "linkedin") .name }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    {{- if eq .name "email" }}
+                      <rect x="2.5" y="5" width="19" height="14" rx="1.8"/>
+                      <path d="m3 7 9 6 9-6"/>
+                    {{- else }}
+                      <circle cx="5" cy="5" r="1.2"/>
+                      <path d="M5 10v10m5 0V10m0 4a4.5 4.5 0 0 1 9 0v6"/>
+                    {{- end }}
+                  </svg>
+                {{- else }}
+                  {{ partial "svg.html" . }}
+                {{- end }}
+              </a>
+            {{- end }}
+          </div>
+        </nav>
+      {{- end }}
+    </div>
   {{- end }}
 
   {{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
   {{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true" }}
   {{- $paginator := .Paginate $pages }}
 
-  {{- range $paginator.Pages }}
-    <article class="post-entry">
-      <header class="entry-header">
-        <h2 class="entry-hint-parent">{{ .Title }}</h2>
-      </header>
-      <div class="entry-content">
-        <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}</p>
-      </div>
-      <footer class="entry-footer">
-        {{- partial "post_meta.html" . -}}
-      </footer>
-      <a class="entry-link" href="{{ .Permalink }}" aria-label="{{ .Title | plainify }}"></a>
-      {{- with (.GetTerms "tags" | first 3) }}
-        <ul class="post-tags" aria-label="تگ‌ها">
-          {{- range . }}
-            <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
-          {{- end }}
-        </ul>
-      {{- end }}
-    </article>
-  {{- end }}
+  <h1 class="home-posts-title">آخرین نوشته‌ها</h1>
+  <div class="post-grid">
+    {{- range $paginator.Pages }}
+      <article class="post-entry">
+        <div class="entry-footer">{{ partial "post_meta.html" . }}</div>
+        <header class="entry-header">
+          <h2>{{ .Title }}</h2>
+        </header>
+        <div class="entry-content">
+          <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}</p>
+        </div>
+        {{- with (.GetTerms "tags" | first 3) }}
+          <ul class="post-tags" aria-label="تگ‌ها">
+            {{- range . }}
+              <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
+            {{- end }}
+          </ul>
+        {{- end }}
+        <a class="entry-link" href="{{ .Permalink }}" aria-label="خواندن نوشته {{ .Title | plainify }}">
+          خواندن نوشته
+          <svg width="26" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <path d="M22 11H4m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </article>
+    {{- end }}
+  </div>
 
   {{- if gt $paginator.TotalPages 1 }}
     <nav class="home-pagination" aria-label="صفحه‌بندی نوشته‌ها">
