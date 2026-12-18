@@ -254,7 +254,7 @@ body:has(.post-grid) .header-nav {
 
 /* Neutral reading surfaces with the approved electric accents. */
 :root, :root body {
-  --field-paper: var(--card-fill);
+  --field-paper: #FFFFFF;
   --card-text: #121212;
   --card-fill: #F3F1F7;
   --card-accent: #7109B6;
@@ -299,7 +299,7 @@ body:has(.post-grid) .header-nav {
 
 /* Light artwork colors; layout is shared by both themes. */
 :root:not([data-theme="dark"]) {
-  --field-base: #F3F1F7;
+  --field-base: var(--card-fill);
   --field-social-ink: #121212;
 }
 
