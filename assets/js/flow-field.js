@@ -152,14 +152,23 @@ function buildPermutationTable(random) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const frames = 26, duration = 4800, step = W * 0.005;
   let animation = 0;
+  let previousDraw = '';
 
   function draw() {
-    cancelAnimationFrame(animation);
     const width = canvas.clientWidth, height = canvas.clientHeight;
-    if (!width || !height) return;
+    if (!width || !height) {
+      cancelAnimationFrame(animation);
+      previousDraw = '';
+      return;
+    }
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    // Initial layout can notify both the resize observer and the first frame.
+    const drawKey = [width, height, ratio, root.dataset.theme, reducedMotion.matches].join(':');
+    if (drawKey === previousDraw) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    previousDraw = drawKey;
+    cancelAnimationFrame(animation);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.scale(canvas.width / W, canvas.height / H);
@@ -222,6 +231,14 @@ function buildPermutationTable(random) {
       minimum = Math.min(minimum, z);
       maximum = Math.max(maximum, z);
     }
+    // A contour cannot cross a cell whose corners all lie on one side.
+    // Calculate each cell's bounds once before stepping through the levels.
+    const cellLow = new Float32Array(nx * ny), cellHigh = new Float32Array(nx * ny);
+    for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+      const a = y * nx + x, c = a + nx + 1;
+      cellLow[a] = Math.min(grid[a], grid[a + 1], grid[c], grid[c - 1]);
+      cellHigh[a] = Math.max(grid[a], grid[a + 1], grid[c], grid[c - 1]);
+    }
     const contours = [];
     const contourInterval = 0.043;
     for (let level = Math.ceil(minimum / contourInterval) * contourInterval + 0.00001; level < maximum; level += contourInterval) {
@@ -245,6 +262,7 @@ function buildPermutationTable(random) {
       }
       for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
         const a = y * nx + x, c = a + nx + 1;
+        if (level < cellLow[a] || level >= cellHigh[a]) continue;
         const ids = [a, a + 1, c, c - 1], cuts = [];
         for (let i = 0; i < 4; i++) {
           const u = ids[i], v = ids[(i + 1) % 4];
