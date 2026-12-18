@@ -138,7 +138,7 @@ function buildPermutationTable(random) {
   const canvas = document.getElementById('field-curves');
   if (!canvas) return;
   const root = document.documentElement;
-  const W = 440, H = 218, SEED = 26437;
+  const W = 440, H = 218, SEED = 20117;
   const FREQUENCY = 1.14, OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
   const EPS = 0.001;
   function rng(seed) {
