@@ -1,5 +1,5 @@
 :root {
-  --field-base: #1E1E24;
+  --field-base: #2A2933;
   --field-ink-violet: #7109B6;
   --field-ink-blue: #4360ED;
   --field-ink-cyan: #4CC8EF;
@@ -299,7 +299,7 @@ body:has(.post-grid) .header-nav {
 
 /* Light artwork colors; layout is shared by both themes. */
 :root:not([data-theme="dark"]) {
-  --field-base: #E9E5F0;
+  --field-base: #E1DCEB;
   --field-social-ink: #121212;
 }
 
