@@ -176,7 +176,13 @@ function buildPermutationTable(random) {
       previousDraw = '';
       return;
     }
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const deviceRatio = window.devicePixelRatio || 1;
+    // Thin, high-contrast lines on pale paper reveal raster upscaling.
+    // Render light mode at native high-DPI resolution (or 2x on 1x
+    // screens for antialiasing) without changing the exact curve paths.
+    const ratio = root.dataset.theme === 'dark'
+      ? Math.min(deviceRatio, 2)
+      : Math.min(Math.max(deviceRatio, 2), 4);
     // Initial layout can notify both the resize observer and the first frame.
     const seed = dailySeed();
     const drawKey = [width, height, ratio, root.dataset.theme, reducedMotion.matches, seed].join(':');
