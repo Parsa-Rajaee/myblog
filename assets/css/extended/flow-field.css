@@ -38,6 +38,11 @@ body:has(.post-grid) .header-nav {
   aspect-ratio: 440 / 218;
   block-size: auto;
   background: var(--field-base);
+  /* Match the postcard cut on the left; keep the right edge square. */
+  clip-path: polygon(
+    var(--post-card-bevel) 0, 100% 0,
+    100% 100%, 0 100%, 0 var(--post-card-bevel)
+  );
   pointer-events: none;
 }
 
@@ -307,57 +312,16 @@ body:has(.post-grid) .header-nav {
   }
 
   body:has(.home-field) {
-    /* Viewport-relative bleed must not introduce horizontal scrolling. */
     overflow-x: clip;
   }
 
   .home-field {
-    --panel-height: clamp(6.5rem, 27vw, 13.625rem);
-    --panel-bevel: var(--post-card-bevel);
-    --panel-overshoot: 3rem;
-    /* The gap is the bottom margin, the title line box, and its bottom margin. */
-    --panel-card-gap: calc(1.25rem + 1.2rem + .75rem);
-    /* Both top-left cuts lie on x + y = cardLeft + cardTop + cardBevel. */
-    --panel-shift: calc(var(--panel-height) + var(--panel-card-gap) + var(--post-card-bevel) - var(--panel-bevel));
     margin-block-start: .125rem;
-    width: calc(50% + 50vw + var(--panel-overshoot) - var(--panel-shift));
-    height: var(--panel-height);
-    aspect-ratio: auto;
-    margin-right: calc(50% - 50vw - var(--panel-overshoot));
-    margin-left: var(--panel-shift);
-    background: var(--field-base);
-    clip-path: polygon(
-      var(--panel-bevel) 0, 100% 0,
-      100% 100%, 0 100%, 0 var(--panel-bevel)
-    );
   }
 
-  .home-posts-title {
-    line-height: 1.2;
-  }
-
-  /* Crop the original-proportion field instead of stretching its curves. */
+  /* Translate only the artwork. Its dimensions and the social row stay
+     exactly as on the live homepage. Overlap 70% of the card below. */
   #field-curves {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  .home-field-socials {
-    right: calc(var(--panel-overshoot) + clamp(.5rem, 2vw, 1.5rem));
-    top: 72%;
-    width: max(32.7272727%, 176px);
-  }
-}
-
-@media screen and (forced-colors: none) and (max-width: 22.4375rem) {
-  .home-field {
-    /* Keep room for four 44px social targets at 320px. */
-    --panel-height: max(4rem, calc(100vw - 16rem));
-  }
-
-  .home-field-socials {
-    top: 50%;
+    transform: translateX(30%);
   }
 }
