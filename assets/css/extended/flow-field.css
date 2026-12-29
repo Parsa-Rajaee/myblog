@@ -38,11 +38,6 @@ body:has(.post-grid) .header-nav {
   aspect-ratio: 440 / 218;
   block-size: auto;
   background: var(--field-base);
-  /* Keep the same 45-degree left bevel as the postcards, with no right frame. */
-  clip-path: polygon(
-    var(--post-card-bevel) 0, 100% 0,
-    100% 100%, 0 100%, 0 var(--post-card-bevel)
-  );
   pointer-events: none;
 }
 
@@ -317,10 +312,47 @@ body:has(.post-grid) .header-nav {
   }
 
   .home-field {
+    --panel-height: clamp(6.5rem, 27vw, 13.625rem);
+    --panel-bevel: calc(var(--panel-height) * .4);
+    --panel-overshoot: 3rem;
+    /* The gap is the bottom margin, the title line box, and its bottom margin. */
+    --panel-card-gap: calc(1.25rem + 1.2rem + .75rem);
+    /* Both top-left cuts lie on x + y = cardLeft + cardTop + cardBevel. */
+    --panel-shift: calc(var(--panel-height) + var(--panel-card-gap) + var(--post-card-bevel) - var(--panel-bevel));
     margin-block-start: .125rem;
-    /* Keep the left edge aligned with the cards; extend only to the right. */
-    width: calc(50% + 50vw);
-    margin-right: calc(50% - 50vw);
-    margin-left: 0;
+    width: calc(50% + 50vw + var(--panel-overshoot) - var(--panel-shift));
+    height: var(--panel-height);
+    aspect-ratio: auto;
+    margin-right: calc(50% - 50vw - var(--panel-overshoot));
+    margin-left: var(--panel-shift);
+    background: var(--field-base);
+    clip-path: polygon(
+      var(--panel-bevel) 0, 100% 0,
+      100% 100%, 0 100%, 0 var(--panel-bevel)
+    );
+  }
+
+  .home-posts-title {
+    line-height: 1.2;
+  }
+
+  /* Crop the original-proportion field instead of stretching its curves. */
+  #field-curves {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .home-field-socials {
+    right: calc(var(--panel-overshoot) + clamp(.5rem, 2vw, 1.5rem));
+    top: 72%;
+    width: max(32.7272727%, 176px);
+  }
+}
+
+@media screen and (forced-colors: none) and (max-width: 30rem) {
+  .home-field {
+    --panel-bevel: calc(var(--panel-height) * .75);
   }
 }
