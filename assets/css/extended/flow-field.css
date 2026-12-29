@@ -112,14 +112,15 @@ body:has(.post-grid) .header-nav {
   transform: none;
 }
 
-/* Cut the corners of the fill only, leaving keyboard focus rings intact. */
+/* Match the reading-guide postcard's opposite diagonal bevels.
+   Clip only the fill, leaving the content and keyboard focus rings intact. */
 .post-grid .post-entry::before {
-  --cut: transparent calc(var(--card-corner) - 1px), black var(--card-corner);
-  mask-image: radial-gradient(circle at top left, var(--cut)),
-    radial-gradient(circle at top right, var(--cut)),
-    radial-gradient(circle at bottom left, var(--cut)),
-    radial-gradient(circle at bottom right, var(--cut));
-  mask-composite: intersect;
+  --post-card-bevel: 1.5rem;
+  clip-path: polygon(
+    var(--post-card-bevel) 0, 100% 0,
+    100% calc(100% - var(--post-card-bevel)),
+    calc(100% - var(--post-card-bevel)) 100%, 0 100%, 0 var(--post-card-bevel)
+  );
 }
 
 .post-grid .post-entry::before {
