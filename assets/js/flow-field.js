@@ -162,17 +162,13 @@ function buildPermutationTable(random) {
     };
   }
 
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  // Sample the traced curves at shorter arc-length intervals. Keep the
-  // color advection distance (26 * W * .005) and duration unchanged.
-  const frames = 32, duration = 4800, step = W * 0.005 * 26 / frames;
-  let animation = 0;
+  // Preserve the established final color positions, but draw them once.
+  const colorOffset = 32, step = W * 0.005 * 26 / colorOffset;
   let previousDraw = '';
 
   function draw() {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) {
-      cancelAnimationFrame(animation);
       previousDraw = '';
       return;
     }
@@ -182,13 +178,12 @@ function buildPermutationTable(random) {
     const ratio = Math.min(Math.max(deviceRatio, 2), 4);
     // Initial layout can notify both the resize observer and the first frame.
     const seed = dailySeed();
-    const drawKey = [width, height, ratio, root.dataset.theme, reducedMotion.matches, seed].join(':');
+    const drawKey = [width, height, ratio, root.dataset.theme, seed].join(':');
     if (drawKey === previousDraw) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     previousDraw = drawKey;
     const noise2D = createNoise2D(rng(seed));
-    cancelAnimationFrame(animation);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.scale(canvas.width / W, canvas.height / H);
@@ -330,8 +325,8 @@ function buildPermutationTable(random) {
       const closed = path[0] === path[path.length - 1];
       const samples = [];
       let j = 1, x = path[0].x, y = path[0].y;
-      const pre = new Float32Array(frames);
-      if (!closed) for (let i = frames - 1; i >= 0; i--) {
+      const pre = new Float32Array(colorOffset);
+      if (!closed) for (let i = colorOffset - 1; i >= 0; i--) {
         const a = angle(x, y), mid = angle(x - Math.cos(a) * step / 2, y - Math.sin(a) * step / 2);
         x -= Math.cos(mid) * step; y -= Math.sin(mid) * step;
         pre[i] = initial(x, y);
@@ -364,8 +359,8 @@ function buildPermutationTable(random) {
           const a = run[j - 1], b = run[j];
           const back = a.i + 0.5 - travel;
           const k = Math.floor(back), fraction = back - k;
-          const c0 = closed ? samples[((k % count) + count) % count] : k < 0 ? pre[frames + k] : samples[k];
-          const c1 = closed ? samples[(((k + 1) % count) + count) % count] : k + 1 < 0 ? pre[frames + k + 1] : samples[k + 1];
+          const c0 = closed ? samples[((k % count) + count) % count] : k < 0 ? pre[colorOffset + k] : samples[k];
+          const c1 = closed ? samples[(((k + 1) % count) + count) % count] : k + 1 < 0 ? pre[colorOffset + k + 1] : samples[k + 1];
           const phase = c0 * (1 - fraction) + c1 * fraction;
           const index = Math.floor(bins * (phase - Math.floor(phase)));
           const path = bands[index];
@@ -380,22 +375,7 @@ function buildPermutationTable(random) {
       }
     }
 
-    if (reducedMotion.matches) {
-      render(frames);
-      return;
-    }
-    const started = performance.now();
-    let last = started;
-    render(0);
-    function tick(now) {
-      const elapsed = Math.max(0, now - started);
-      if (now - last >= 65 || elapsed >= duration) {
-        render(frames * Math.min(elapsed / duration, 1));
-        last = now;
-      }
-      if (elapsed < duration) animation = requestAnimationFrame(tick);
-    }
-    animation = requestAnimationFrame(tick);
+    render(colorOffset);
   }
 
   let pending = 0;
@@ -404,7 +384,6 @@ function buildPermutationTable(random) {
   }
   const resize = new ResizeObserver(queueDraw);
   resize.observe(canvas);
-  reducedMotion.addEventListener('change', queueDraw);
   new MutationObserver(queueDraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   // Refresh open tabs at the next UTC day boundary. A background tab may
   // have its timers suspended, so recheck as soon as it becomes visible.
