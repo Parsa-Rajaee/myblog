@@ -194,7 +194,7 @@ function buildPermutationTable(random) {
     ctx.scale(canvas.width / W, canvas.height / H);
     const palette = getComputedStyle(root);
     const background = palette.getPropertyValue('--field-base').trim();
-    const colors = ['#3A0BA3', '#7109B6', '#4360ED', '#4CC8EF', '#F62485'];
+    const colors = ['#3A0BA3', '#7109B6', '#4360ED', '#8195FF', '#F62485'];
     const bins = 80;
     const swatches = Array.from({ length: bins }, (_, i) => {
       const t = i * colors.length / bins, j = Math.floor(t);
