@@ -202,7 +202,7 @@ function buildPermutationTable(random) {
         '%, ' + colors[(j + 1) % colors.length] + ')';
     });
     // Crisp strokes over the original, unthinned curl-noise field.
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = root.dataset.theme === 'dark' ? 1.3 : 1.55;
     ctx.lineCap = 'square';
     ctx.lineJoin = 'bevel';
 
@@ -261,7 +261,7 @@ function buildPermutationTable(random) {
       cellHigh[a] = Math.max(grid[a], grid[a + 1], grid[c], grid[c - 1]);
     }
     const contours = [];
-    const contourInterval = 0.040;
+    const contourInterval = 0.043;
     for (let level = Math.ceil(minimum / contourInterval) * contourInterval + 0.00001; level < maximum; level += contourInterval) {
       const nodes = new Map(), links = [];
       function crossing(a, b) {
