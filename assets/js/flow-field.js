@@ -142,7 +142,7 @@ function buildPermutationTable(random) {
   const DAY_MS = 86400000;
   const FIRST_DAY = Math.floor(Date.UTC(2026, 11, 29) / DAY_MS);
   // A curated rotation: each seed was reviewed in both themes.
-  const DAILY_SEEDS = [20117, 26437, 23567, 62039, 78031, 43829, 35987, 10459, 57371, 41113];
+  const DAILY_SEEDS = [26437, 23567, 62039, 78031, 43829, 35987, 10459, 57371, 41113, 20117];
   function dailySeed() {
     const day = Math.floor(Date.now() / DAY_MS) - FIRST_DAY;
     return DAILY_SEEDS[((day % DAILY_SEEDS.length) + DAILY_SEEDS.length) % DAILY_SEEDS.length];
