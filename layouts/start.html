@@ -1,0 +1,39 @@
+{{- define "main" }}
+<article class="guide">
+  <header>
+    <h1>{{ .Title }}</h1>
+    <label class="guide-filter">
+      <input type="checkbox" role="switch">
+      فقط نوشته‌های اصلی
+    </label>
+    {{ .Content }}
+  </header>
+
+  <div class="guide-trees">
+    {{- range .Params.roots }}
+      {{- $post := partial "guide-post.html" .post }}
+      <section id="{{ .id }}" class="guide-tree" aria-labelledby="{{ .id }}-title">
+        <a href="{{ $post.RelPermalink }}" class="guide-root">
+          <div>
+            <h2 id="{{ .id }}-title">{{ $post.Title }}</h2>
+            <p>{{ .question }}</p>
+            <div class="guide-action">
+              <span>خواندن نوشته</span>
+              <svg width="22" height="20" viewBox="0 0 26 22" aria-hidden="true">
+                <path d="M22 11H4m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <small>{{ partial "shamsi/digits.html" $post.ReadingTime }} دقیقه</small>
+            </div>
+          </div>
+          {{ partial "guide-art.html" . }}
+        </a>
+        {{- with .children }}{{ partial "guide-branches.html" . }}{{ end }}
+      </section>
+    {{- end }}
+  </div>
+
+  <footer>
+    <a href="{{ relref . "/archives" }}">آرشیو همهٔ نوشته‌ها</a> &nbsp;·&nbsp; <a href="{{ relref . "/tags" }}">فهرست تگ‌ها</a>
+  </footer>
+</article>
+{{- end }}

@@ -38,6 +38,11 @@ weight = 80
 
 [menu]
   [[menu.main]]
+    identifier = "start"
+    name = "از کجا شروع کنم؟"
+    pageRef = "/start"
+    weight = 5
+  [[menu.main]]
     identifier = "about"
     name = "درباره من"
     url = "/about/"

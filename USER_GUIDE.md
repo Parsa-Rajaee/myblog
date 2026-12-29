@@ -173,6 +173,13 @@ Common owner-managed files include:
 
 - `content/about.md` — the About page
 - `content/archives.md` — the archive page configuration
+- `content/start.md` — the reading guide at `/start/`. Each item in `roots`
+  is a starting post with a question and an illustration (`growth`, `eye`,
+  `balance`, or `bloom`). Give each root a unique, stable `id` so links like
+  `/start/#work` keep working. Add related posts under `children` and nest
+  further branches as needed. Use the post directory name in `post` and an
+  optional `note` to explain the connection. Hugo looks up the title, link
+  and reading time for each post.
 - `content/posts/<slug>/index.md` — an existing article
 
 Preview and validate edits in the same way as a new post. Avoid changing the

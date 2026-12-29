@@ -1,0 +1,11 @@
+<ul class="guide-branches">
+  {{- range . }}
+    {{- $post := partial "guide-post.html" .post }}
+    <li{{ with .id }} id="{{ . }}"{{ end }}>
+      <a href="{{ $post.RelPermalink }}"><bdi dir="rtl">{{ $post.Title }}</bdi></a>
+      <small>{{ partial "shamsi/digits.html" $post.ReadingTime }} دقیقه</small>
+      {{- with .note }}<p>{{ . }}</p>{{ end }}
+      {{- with .children }}{{ partial "guide-branches.html" . }}{{ end }}
+    </li>
+  {{- end }}
+</ul>

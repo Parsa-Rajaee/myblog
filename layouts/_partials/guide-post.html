@@ -1,0 +1,5 @@
+{{- $post := site.GetPage (printf "/posts/%s" .) -}}
+{{- if not $post -}}
+  {{- errorf "Reading guide references a missing post: %s" . -}}
+{{- end -}}
+{{- return $post -}}

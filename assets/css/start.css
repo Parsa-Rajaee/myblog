@@ -1,0 +1,247 @@
+.main:has(> .guide) {
+  --main-width: var(--nav-width);
+}
+
+.guide {
+  --muted: color-mix(in srgb, var(--primary) 75%, var(--theme));
+  --rule: color-mix(in srgb, var(--primary) 16%, var(--theme));
+  --twig: color-mix(in srgb, var(--card-accent) 58%, var(--theme));
+  --indent: 1.65rem;
+}
+
+.guide header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem 1rem;
+  margin-bottom: 1.6rem;
+}
+
+.guide h1 {
+  font-size: clamp(1.9rem, 5vw, 2.45rem);
+  line-height: 1.5;
+}
+
+.guide header p {
+  flex-basis: 100%;
+  font-size: 1.05rem;
+}
+
+.guide-filter {
+  display: none;
+  gap: .5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: .95rem;
+  cursor: pointer;
+}
+
+.guide-filter input {
+  appearance: none;
+  width: 2.35rem;
+  height: 1.3rem;
+  padding: .18rem;
+  border: 1px solid var(--muted);
+  border-radius: 1rem;
+  cursor: pointer;
+}
+
+.guide-filter input::before {
+  content: "";
+  display: block;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.guide-filter input:checked {
+  background: var(--card-accent);
+  border-color: var(--card-accent);
+}
+
+.guide-filter input:checked::before {
+  margin-inline-start: auto;
+  background: var(--theme);
+}
+
+@media (forced-colors: active) {
+  .guide-filter input { appearance: auto; }
+  .guide-filter input::before { display: none; }
+}
+
+@supports selector(:has(*)) {
+  @media screen {
+    .guide-filter { display: flex; }
+    .guide:has(input:checked) .guide-branches { display: none; }
+  }
+}
+
+.guide-trees {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+
+/* Match each pair of root heights even when the questions wrap differently. */
+@media (min-width: 54.01rem) {
+  @supports (grid-template-rows: subgrid) {
+    .guide-tree {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+}
+
+.guide-tree, .guide-branches li { scroll-margin-block-start: 1.5rem; }
+
+.guide-root {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 30%;
+  gap: .6rem;
+  align-items: center;
+  min-height: 11rem;
+  padding: 1.1rem 1.4rem 1.1rem .75rem;
+}
+
+.guide-root::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--card-fill);
+  clip-path: polygon(1.15rem 0, 100% 0, 100% calc(100% - 1.15rem), calc(100% - 1.15rem) 100%, 0 100%, 0 1.15rem);
+}
+
+.guide-root h2 {
+  font-size: 1.32rem;
+  line-height: 1.55;
+}
+
+.guide-root p {
+  font-size: .98rem;
+  margin-block: .4rem .8rem;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.guide-art { width: 100%; }
+
+.guide-action {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.guide small {
+  margin-inline-start: .55rem;
+  font-weight: 400;
+  font-size: .82rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.guide-branches {
+  list-style: none;
+  margin-inline-start: var(--indent);
+}
+
+.guide-branches .guide-branches {
+  margin-inline-start: .55rem;
+}
+
+.guide-branches li {
+  --joint: 1.75rem;
+  position: relative;
+  padding-inline-start: var(--indent);
+  padding-block-start: .8rem;
+  font-size: 1.02rem;
+  line-height: 1.85;
+}
+
+.guide-branches .guide-branches li {
+  --joint: 1.55rem;
+  padding-block-start: .6rem;
+}
+
+/* Each elbow joins the title. The vertical line continues only to siblings. */
+.guide-branches li::before,
+.guide-branches li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  border-inline-start: 2px solid var(--twig);
+}
+
+.guide-branches li::before {
+  inset-block-start: 0;
+  height: var(--joint);
+  width: calc(var(--indent) - .55rem);
+  border-block-end: 2px solid var(--twig);
+  border-end-start-radius: .65rem;
+}
+
+.guide-branches li:not(:last-child)::after {
+  inset-block: 0;
+}
+
+.guide-branches p {
+  margin-top: .2rem;
+  font-size: .91rem;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.guide-branches a { font-weight: 700; }
+
+.guide-action span,
+.guide-branches a,
+.guide footer a {
+  text-decoration: underline 2px var(--field-electric-accent);
+  text-underline-offset: .32em;
+}
+
+.guide a:focus-visible,
+.guide input:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 3px;
+}
+
+.guide a:not(.guide-root):hover,
+.guide-root:hover .guide-action {
+  color: var(--card-accent);
+}
+
+.guide footer {
+  margin-top: 2rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 1rem;
+  text-align: center;
+}
+
+@media (max-width: 54rem) {
+  .guide-trees { grid-template-columns: minmax(0, 1fr); }
+  .guide-filter { order: 2; }
+  .guide header { margin-bottom: .7rem; }
+  .guide-art { max-width: 10rem; justify-self: center; }
+}
+
+@media (max-width: 30rem) {
+  .guide { --indent: 1.4rem; }
+  .guide-root { grid-template-columns: 1fr; padding: 1rem 1.15rem; min-height: 0; }
+  .guide-root h2 { font-size: 1.18rem; padding-inline-end: 4.2rem; min-height: 3rem; display: flex; align-items: center; }
+  .guide-art { position: absolute; inset-inline-end: .75rem; top: .8rem; width: 4.35rem; }
+  .guide-branches li { font-size: .95rem; --joint: 1.65rem; }
+}
+
+@media print {
+  .guide-tree { break-inside: avoid; }
+}
