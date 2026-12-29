@@ -299,7 +299,6 @@ body:has(.post-grid) .header-nav {
 
 /* Light artwork colors; layout is shared by both themes. */
 :root:not([data-theme="dark"]) {
-  --field-base: #E1DCEB;
   --field-social-ink: #121212;
 }
 
