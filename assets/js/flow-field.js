@@ -202,7 +202,7 @@ function buildPermutationTable(random) {
         '%, ' + colors[(j + 1) % colors.length] + ')';
     });
     // Crisp strokes over the original, unthinned curl-noise field.
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = root.dataset.theme === 'dark' ? 1.3 : 1.55;
     ctx.lineCap = 'square';
     ctx.lineJoin = 'bevel';
 
