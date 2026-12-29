@@ -190,10 +190,10 @@ function buildPermutationTable(random) {
       return 'color-mix(in oklab, ' + colors[j] + ' ' + (100 * (1 - t + j)) +
         '%, ' + colors[(j + 1) % colors.length] + ')';
     });
-    // Crisp strokes over the original, unthinned curl-noise field.
+    // Keep solid, dense strokes while rounding tiny joins and endpoints.
     ctx.lineWidth = 1.3;
-    ctx.lineCap = 'square';
-    ctx.lineJoin = 'bevel';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
 
     // Follow the icon centres if the row needs extra room on a narrow phone.
     const box = canvas.getBoundingClientRect();
@@ -338,7 +338,16 @@ function buildPermutationTable(random) {
         else if (run.length) { if (run.length > 1) runs.push(run); run = []; }
       }
       if (run.length > 1) runs.push(run);
-      tracks.push({ runs, samples, pre, count, closed });
+      // One gentle local smoothing pass removes sample-scale kinks without
+      // thinning the contour family or changing the color-advection samples.
+      const smoothRuns = runs.map(run => run.map((point, i) => {
+        if (i === 0 || i === run.length - 1) return point;
+        const a = run[i - 1], b = run[i + 1];
+        const x = .125 * a.x + .75 * point.x + .125 * b.x;
+        const y = .125 * a.y + .75 * point.y + .125 * b.y;
+        return clear(x, y) ? { x, y, i: point.i } : point;
+      }));
+      tracks.push({ runs: smoothRuns, samples, pre, count, closed });
     }
 
     function render(travel) {
