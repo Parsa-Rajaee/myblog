@@ -47,22 +47,21 @@ body:has(.post-grid) .header-nav {
   pointer-events: none;
 }
 
-/* Centre the links at Option D’s icon cluster, widening the row only
-   when needed to keep the 26px icons separate on narrow screens. */
+/* Keep the right edge of the icon row aligned as it grows to the left. */
 .home-field-socials {
   position: absolute;
-  --field-social-width: max(24.5454545%, 120px);
-  left: min(80.6818182%, calc(100% - var(--field-social-width) / 2 - .45rem));
+  right: 7.0454545%;
   top: 78.8990826%;
-  width: var(--field-social-width);
-  transform: translate(-50%, -50%);
+  width: max(32.7272727%, 160px);
+  transform: translateY(-50%);
   z-index: 1;
   direction: ltr;
 }
 
 .home-field-socials .social-icons {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding: 0;
   margin: 0;
 }
@@ -247,7 +246,7 @@ body:has(.post-grid) .header-nav {
   .post-grid .post-entry { color: var(--primary); }
   .post-grid .post-entry::before, #field-curves { display: none; }
   .home-field { aspect-ratio: auto; }
-  .home-field-socials { position: static; transform: none; width: min(100%, 8.25rem); }
+  .home-field-socials { position: static; transform: none; width: min(100%, 11rem); }
   .home-field-socials .social-icons a { color: LinkText; }
   .home-posts-title { color: var(--primary); }
 }

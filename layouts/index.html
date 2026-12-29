@@ -8,6 +8,15 @@
       {{- if site.Params.socialIcons }}
         <nav class="home-field-socials" aria-label="پیوندهای اجتماعی">
           <div class="social-icons">
+            {{- with .OutputFormats.Get "rss" }}
+              <a href="{{ .RelPermalink }}" type="application/rss+xml" aria-label="خوراک RSS" title="خوراک RSS">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                  <circle cx="5" cy="19" r="1.8" fill="currentColor" stroke="none"/>
+                  <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/>
+                </svg>
+              </a>
+            {{- end }}
             {{- range site.Params.socialIcons }}
               <a href="{{ trim .url " " | safeURL }}" target="_blank" rel="noopener noreferrer me"
                  aria-label="{{ .title | default (.name | title) }}">
