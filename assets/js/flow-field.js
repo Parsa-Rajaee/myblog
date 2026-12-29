@@ -142,7 +142,7 @@ function buildPermutationTable(random) {
   const DAY_MS = 86400000;
   const FIRST_DAY = Math.floor(Date.UTC(2026, 11, 29) / DAY_MS);
   // A curated rotation: each seed was reviewed in both themes.
-  const DAILY_SEEDS = [20117, 26437, 23567, 62039, 78031, 43829, 35987, 10459, 57371, 41113];
+  const DAILY_SEEDS = [26437, 23567, 62039, 78031, 43829, 35987, 10459, 57371, 41113, 20117];
   function dailySeed() {
     const day = Math.floor(Date.now() / DAY_MS) - FIRST_DAY;
     return DAILY_SEEDS[((day % DAILY_SEEDS.length) + DAILY_SEEDS.length) % DAILY_SEEDS.length];
@@ -176,7 +176,10 @@ function buildPermutationTable(random) {
       previousDraw = '';
       return;
     }
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const deviceRatio = window.devicePixelRatio || 1;
+    // Native high-DPI resolution (or 2x on 1x screens for antialiasing).
+    // Cap memory use at 4x without changing the exact curve paths.
+    const ratio = Math.min(Math.max(deviceRatio, 2), 4);
     // Initial layout can notify both the resize observer and the first frame.
     const seed = dailySeed();
     const drawKey = [width, height, ratio, root.dataset.theme, reducedMotion.matches, seed].join(':');
