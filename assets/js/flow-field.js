@@ -261,7 +261,7 @@ function buildPermutationTable(random) {
       cellHigh[a] = Math.max(grid[a], grid[a + 1], grid[c], grid[c - 1]);
     }
     const contours = [];
-    const contourInterval = root.dataset.theme === 'dark' ? 0.040 : 0.043;
+    const contourInterval = 0.043;
     for (let level = Math.ceil(minimum / contourInterval) * contourInterval + 0.00001; level < maximum; level += contourInterval) {
       const nodes = new Map(), links = [];
       function crossing(a, b) {
