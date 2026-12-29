@@ -1,17 +1,31 @@
-{{/* Rotating a sequence of narrowing ellipses leaves an iris around the red disc. */}}
+{{/* Small geometric prints for the four starting points. */}}
 <svg class="guide-art" viewBox="0 0 300 240" fill="none" aria-hidden="true">
   <defs>
-    <linearGradient id="spectrum" gradientUnits="userSpaceOnUse" x1="30" x2="260" y1="175" y2="65">
+    <linearGradient id="ink-{{ .id }}" gradientUnits="userSpaceOnUse" x1="30" x2="260" y1="175" y2="65">
       <stop stop-color="var(--field-electric-accent)"/>
       <stop offset=".5" stop-color="var(--card-accent)"/>
       <stop offset="1" stop-color="var(--field-secondary-accent)"/>
     </linearGradient>
   </defs>
-  <g stroke="url(#spectrum)" stroke-width="1.25">
-    {{- range seq 0 38 }}
-      <ellipse cx="150" cy="120" rx="{{ sub 132 (mul 2 .) }}" ry="{{ sub 67 (mul 0.7 .) }}"
-               transform="rotate({{ sub -18 (mul 3 .) }} 150 120)"/>
+  <g stroke="url(#ink-{{ .id }})" stroke-width="2.5">
+    {{- if eq .art "eye" }}
+      {{- range seq 0 24 }}
+        <ellipse cx="150" cy="120" rx="{{ sub 132 (mul 3 .) }}" ry="{{ sub 67 . }}"
+                 transform="rotate({{ sub -18 (mul 5 .) }} 150 120)"/>
+      {{- end }}
+      <circle cx="150" cy="120" r="36" fill="#ed243d" stroke="none"/>
+    {{- else if eq .art "growth" }}
+      {{- range seq 0 23 }}
+        <path d="M24 {{ sub 202 (mul 4 .) }} C140 {{ sub 202 (mul 8 .) }} 164 {{ add 202 . }} 276 {{ add 18 (mul 4 .) }}"/>
+      {{- end }}
+    {{- else if eq .art "balance" }}
+      {{- range seq 0 21 }}
+        <path d="M150 120 C{{ sub 10 (mul 2 .) }} {{ add -140 (mul 9 .) }} {{ sub 10 (mul 2 .) }} {{ sub 380 (mul 9 .) }} 150 120 S{{ add 290 (mul 2 .) }} {{ sub 380 (mul 9 .) }} 150 120Z"/>
+      {{- end }}
+    {{- else if eq .art "bloom" }}
+      {{- range seq 0 17 }}
+        <ellipse cx="150" cy="120" rx="108" ry="38" transform="rotate({{ mul 10 . }} 150 120)"/>
+      {{- end }}
     {{- end }}
   </g>
-  <circle cx="150" cy="120" r="36" fill="#ed243d"/>
 </svg>
