@@ -1,0 +1,54 @@
+{{- define "main" }}
+<article class="guide">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  {{- with .Params.first }}
+    {{- $post := partial "guide-post.html" .post }}
+    <a class="guide-first" href="{{ $post.RelPermalink }}">
+      <div>
+        <h2>{{ $post.Title }}</h2>
+        <p>{{ .note }}</p>
+        <div class="guide-action">
+          <span>خواندن نوشته</span>
+          <svg width="24" height="22" viewBox="0 0 26 22" aria-hidden="true">
+            <path d="M22 11H4m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <small>{{ partial "shamsi/digits.html" $post.ReadingTime }} دقیقه</small>
+        </div>
+      </div>
+      {{ partial "guide-art.html" . }}
+    </a>
+  {{- end }}
+
+  <h2 id="topics">بعدش چه بخوانم؟</h2>
+  <nav class="guide-topics" aria-labelledby="topics">
+    {{- range .Params.paths }}
+      <a href="{{ $.RelPermalink }}#{{ .id }}" aria-controls="{{ .id }}">{{ .topic }}</a>
+    {{- end }}
+  </nav>
+  {{- range .Params.paths }}
+    <section id="{{ .id }}" class="guide-path" aria-labelledby="{{ .id }}-title">
+      <h3 id="{{ .id }}-title">{{ .question }}</h3>
+      <ol>
+        {{- range $index, $item := .posts }}
+          {{- $post := partial "guide-post.html" $item.post }}
+          <li>
+            <span class="guide-step" aria-hidden="true">{{ partial "shamsi/digits.html" (add $index 1) }}</span>
+            <div>
+              <a href="{{ $post.RelPermalink }}"><bdi dir="rtl">{{ $post.Title }}</bdi></a>
+              <small>{{ partial "shamsi/digits.html" $post.ReadingTime }} دقیقه</small>
+              <p>{{ $item.note }}</p>
+            </div>
+          </li>
+        {{- end }}
+      </ol>
+    </section>
+  {{- end }}
+  <footer>
+    <a href="{{ relref . "/archives" }}">آرشیو همهٔ نوشته‌ها</a> &nbsp;·&nbsp; <a href="{{ relref . "/tags" }}">فهرست تگ‌ها</a>
+  </footer>
+</article>
+{{- with resources.Get "js/start.js" | minify | fingerprint }}
+  <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+{{- end }}

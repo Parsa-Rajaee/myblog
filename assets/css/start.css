@@ -1,0 +1,191 @@
+.guide {
+  --guide-muted: color-mix(in srgb, var(--primary) 70%, var(--theme));
+  --guide-rule: color-mix(in srgb, var(--primary) 16%, var(--theme));
+  line-height: 1.95;
+}
+
+.guide h1 {
+  font-size: clamp(1.9rem, 5vw, 2.45rem);
+  line-height: 1.5;
+  margin-bottom: .35rem;
+}
+
+.guide h2 {
+  font-size: 1.55rem;
+  line-height: 1.55;
+}
+
+.guide a:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 4px;
+}
+
+.guide-action span,
+.guide-path a,
+.guide footer a {
+  text-decoration: underline 2px var(--field-electric-accent);
+  text-underline-offset: .35em;
+}
+
+.guide a:not(.guide-first):hover,
+.guide-first:hover .guide-action {
+  color: var(--card-accent);
+}
+
+.guide-first {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  margin-block: 1.25rem 2rem;
+}
+
+.guide-first::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--card-fill);
+  clip-path: polygon(1.5rem 0, 100% 0, 100% calc(100% - 1.5rem), calc(100% - 1.5rem) 100%, 0 100%, 0 1.5rem);
+}
+
+.guide-first > div {
+  padding: 1.5rem 1.75rem 1.5rem 0;
+  color: var(--primary);
+}
+
+.guide-first p {
+  font-size: 1rem;
+  margin-block: .5rem 1rem;
+}
+
+.guide-art {
+  width: 100%;
+}
+
+.guide-action {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.guide small {
+  margin-inline-start: .7rem;
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--guide-muted);
+  font-size: .85rem;
+}
+
+.guide-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem 1.65rem;
+  margin-top: .6rem;
+  border-bottom: 1px solid var(--guide-rule);
+}
+
+.guide-topics a {
+  font-size: 1rem;
+  padding-block: .5rem;
+  color: var(--guide-muted);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.guide-topics [aria-current] {
+  color: var(--card-accent);
+  border-color: currentColor;
+}
+
+.guide-path {
+  margin-top: 1.5rem;
+  scroll-margin-top: 5rem;
+}
+
+/* PaperMod sets display: block on every section, including hidden ones. */
+@media screen {
+  .guide-path[hidden] { display: none; }
+}
+
+@media print {
+  .guide-topics { display: none; }
+  .guide-path { display: block; break-inside: avoid; }
+}
+
+.guide-path h3 {
+  font-size: 1.18rem;
+  line-height: 1.8;
+}
+
+.guide-path ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-path li {
+  display: flex;
+  position: relative;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.guide-step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  font-size: .95rem;
+  border-radius: 50%;
+  color: var(--card-accent);
+  background: var(--card-fill);
+  font-weight: 700;
+}
+
+.guide-path li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block: 2rem -1.2rem;
+  border-inline-start: 1px solid var(--guide-rule);
+}
+
+.guide-path a { font-weight: 700; }
+
+.guide-path p {
+  font-size: 1rem;
+  color: var(--guide-muted);
+  margin-top: .3rem;
+}
+
+.guide footer {
+  margin-top: 2rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--guide-rule);
+  font-size: 1rem;
+}
+
+@media (max-width: 39rem) {
+  .guide-first {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-first > div { padding: .5rem 1.25rem 1.5rem; }
+
+  .guide-art {
+    order: -1;
+    height: 8.5rem;
+    margin-top: .5rem;
+  }
+
+  .guide-topics { column-gap: 1.15rem; }
+  .guide-topics a { font-size: .95rem; }
+  .guide-path li { gap: .65rem; }
+}

@@ -6,6 +6,7 @@ site_dir="${1:-public}"
 
 for path in \
   index.html \
+  start/index.html \
   posts/80000hours/index.html \
   archives/index.html \
   tags/index.html \

@@ -14,3 +14,8 @@
     <style>{{ .Content | safeCSS }}</style>
   {{- end }}
 {{- end }}
+{{- if eq .Layout "start" }}
+  {{- with resources.Get "css/start.css" | minify }}
+    <style>{{ .Content | safeCSS }}</style>
+  {{- end }}
+{{- end }}

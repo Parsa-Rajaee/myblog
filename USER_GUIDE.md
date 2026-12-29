@@ -173,6 +173,10 @@ Common owner-managed files include:
 
 - `content/about.md` — the About page
 - `content/archives.md` — the archive page configuration
+- `content/start.md` — the reading guide at `/start/`. Set `first.post` and the
+  ordered `paths` lists using post directory names. Edit the short notes here.
+  Hugo looks up titles, links, and reading times at build time. Keep each topic
+  `id` unique and stable so shared links like `/start/#work` keep working.
 - `content/posts/<slug>/index.md` — an existing article
 
 Preview and validate edits in the same way as a new post. Avoid changing the

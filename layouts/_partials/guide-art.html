@@ -1,0 +1,17 @@
+{{/* Rotating a sequence of narrowing ellipses leaves an iris around the red disc. */}}
+<svg class="guide-art" viewBox="0 0 300 240" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="spectrum" gradientUnits="userSpaceOnUse" x1="30" x2="260" y1="175" y2="65">
+      <stop stop-color="var(--field-electric-accent)"/>
+      <stop offset=".5" stop-color="var(--card-accent)"/>
+      <stop offset="1" stop-color="var(--field-secondary-accent)"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#spectrum)" stroke-width="1.25">
+    {{- range seq 0 38 }}
+      <ellipse cx="150" cy="120" rx="{{ sub 132 (mul 2 .) }}" ry="{{ sub 67 (mul 0.7 .) }}"
+               transform="rotate({{ sub -18 (mul 3 .) }} 150 120)"/>
+    {{- end }}
+  </g>
+  <circle cx="150" cy="120" r="36" fill="#ed243d"/>
+</svg>

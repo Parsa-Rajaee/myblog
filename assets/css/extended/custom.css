@@ -22,6 +22,11 @@ body {
   line-height: 1.8;
 }
 
+/* Keep the four menu links together on small phones. */
+@media (max-width: 340px) {
+  .header-nav .menu { column-gap: .5rem; }
+}
+
 /* ======================================= */
 /* Article readability                     */
 /* ======================================= */
