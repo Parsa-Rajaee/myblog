@@ -313,7 +313,7 @@ body:has(.post-grid) .header-nav {
 
   .home-field {
     --panel-height: clamp(6.5rem, 27vw, 13.625rem);
-    --panel-bevel: calc(var(--panel-height) * .4);
+    --panel-bevel: var(--post-card-bevel);
     --panel-overshoot: 3rem;
     /* The gap is the bottom margin, the title line box, and its bottom margin. */
     --panel-card-gap: calc(1.25rem + 1.2rem + .75rem);
@@ -351,8 +351,13 @@ body:has(.post-grid) .header-nav {
   }
 }
 
-@media screen and (forced-colors: none) and (max-width: 30rem) {
+@media screen and (forced-colors: none) and (max-width: 22.4375rem) {
   .home-field {
-    --panel-bevel: calc(var(--panel-height) * .75);
+    /* Keep room for four 44px social targets at 320px. */
+    --panel-height: max(4rem, calc(100vw - 16rem));
+  }
+
+  .home-field-socials {
+    top: 50%;
   }
 }
