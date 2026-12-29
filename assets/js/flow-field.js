@@ -148,6 +148,12 @@ function buildPermutationTable(random) {
     return DAILY_SEEDS[((day % DAILY_SEEDS.length) + DAILY_SEEDS.length) % DAILY_SEEDS.length];
   }
   const FREQUENCY = 1.14, OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
+  // Curvature depends on second derivatives: fine noise contributes
+  // disproportionately. Preserve the first three octaves exactly and
+  // gently attenuate only the higher frequencies, without removing layers.
+  const CURVATURE_DAMPING = 0.82;
+  const octaveWeights = Array.from({ length: OCTAVES }, (_, i) =>
+    PERSISTENCE ** i * CURVATURE_DAMPING ** Math.max(0, i - 2));
   const EPS = 0.001;
   function rng(seed) {
     return () => {
@@ -157,7 +163,9 @@ function buildPermutationTable(random) {
   }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const frames = 26, duration = 4800, step = W * 0.005;
+  // Sample the traced curves at shorter arc-length intervals. Keep the
+  // color advection distance (26 * W * .005) and duration unchanged.
+  const frames = 32, duration = 4800, step = W * 0.005 * 26 / frames;
   let animation = 0;
   let previousDraw = '';
 
@@ -207,11 +215,10 @@ function buildPermutationTable(random) {
     const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < radius);
 
     function value(x, y) {
-      let out = 0, lacuna = 1, opacity = 1;
+      let out = 0, lacuna = 1;
       for (let i = 0; i < OCTAVES; i++) {
-        out += opacity * noise2D(x * lacuna, y * lacuna);
+        out += octaveWeights[i] * noise2D(x * lacuna, y * lacuna);
         lacuna *= LACUNARITY;
-        opacity *= PERSISTENCE;
       }
       for (const [a, b] of icons) {
         const d2 = (x * W / FREQUENCY - a) ** 2 + (y * W / FREQUENCY - b) ** 2;
@@ -230,7 +237,9 @@ function buildPermutationTable(random) {
     // The curl field is perpendicular to the gradient of value(x,y).
     // Trace level sets of that same potential once, instead of overpainting
     // thousands of overlapping short trajectories.
-    const spacing = 2;
+    // A finer numerical grid reduces polygonal kinks in the generated
+    // level sets without filtering the noise or changing contour spacing.
+    const spacing = 1.6;
     const nx = Math.ceil(W / spacing) + 2, ny = Math.ceil(H / spacing) + 2;
     const grid = new Float32Array(nx * ny);
     let minimum = Infinity, maximum = -Infinity;
@@ -249,7 +258,7 @@ function buildPermutationTable(random) {
       cellHigh[a] = Math.max(grid[a], grid[a + 1], grid[c], grid[c - 1]);
     }
     const contours = [];
-    const contourInterval = 0.043;
+    const contourInterval = 0.040;
     for (let level = Math.ceil(minimum / contourInterval) * contourInterval + 0.00001; level < maximum; level += contourInterval) {
       const nodes = new Map(), links = [];
       function crossing(a, b) {
