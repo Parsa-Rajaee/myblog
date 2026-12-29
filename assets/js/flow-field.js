@@ -148,6 +148,12 @@ function buildPermutationTable(random) {
     return DAILY_SEEDS[((day % DAILY_SEEDS.length) + DAILY_SEEDS.length) % DAILY_SEEDS.length];
   }
   const FREQUENCY = 1.14, OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
+  // Curvature depends on second derivatives: fine noise contributes
+  // disproportionately. Preserve the first three octaves exactly and
+  // gently attenuate only the higher frequencies, without removing layers.
+  const CURVATURE_DAMPING = 0.85;
+  const octaveWeights = Array.from({ length: OCTAVES }, (_, i) =>
+    PERSISTENCE ** i * CURVATURE_DAMPING ** Math.max(0, i - 2));
   const EPS = 0.001;
   function rng(seed) {
     return () => {
@@ -209,11 +215,10 @@ function buildPermutationTable(random) {
     const clear = (x, y) => !icons.some(([cx, cy]) => Math.hypot(x - cx, y - cy) < radius);
 
     function value(x, y) {
-      let out = 0, lacuna = 1, opacity = 1;
+      let out = 0, lacuna = 1;
       for (let i = 0; i < OCTAVES; i++) {
-        out += opacity * noise2D(x * lacuna, y * lacuna);
+        out += octaveWeights[i] * noise2D(x * lacuna, y * lacuna);
         lacuna *= LACUNARITY;
-        opacity *= PERSISTENCE;
       }
       for (const [a, b] of icons) {
         const d2 = (x * W / FREQUENCY - a) ** 2 + (y * W / FREQUENCY - b) ** 2;
