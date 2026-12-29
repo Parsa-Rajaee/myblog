@@ -157,7 +157,9 @@ function buildPermutationTable(random) {
   }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const frames = 26, duration = 4800, step = W * 0.005;
+  // Sample the traced curves at shorter arc-length intervals. Keep the
+  // color advection distance (26 * W * .005) and duration unchanged.
+  const frames = 32, duration = 4800, step = W * 0.005 * 26 / frames;
   let animation = 0;
   let previousDraw = '';
 
@@ -190,10 +192,10 @@ function buildPermutationTable(random) {
       return 'color-mix(in oklab, ' + colors[j] + ' ' + (100 * (1 - t + j)) +
         '%, ' + colors[(j + 1) % colors.length] + ')';
     });
-    // Keep solid, dense strokes while rounding tiny joins and endpoints.
+    // Crisp strokes over the original, unthinned curl-noise field.
     ctx.lineWidth = 1.3;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    ctx.lineCap = 'square';
+    ctx.lineJoin = 'bevel';
 
     // Follow the icon centres if the row needs extra room on a narrow phone.
     const box = canvas.getBoundingClientRect();
@@ -230,7 +232,9 @@ function buildPermutationTable(random) {
     // The curl field is perpendicular to the gradient of value(x,y).
     // Trace level sets of that same potential once, instead of overpainting
     // thousands of overlapping short trajectories.
-    const spacing = 2;
+    // A finer numerical grid reduces polygonal kinks in the generated
+    // level sets without filtering the noise or changing contour spacing.
+    const spacing = 1.6;
     const nx = Math.ceil(W / spacing) + 2, ny = Math.ceil(H / spacing) + 2;
     const grid = new Float32Array(nx * ny);
     let minimum = Infinity, maximum = -Infinity;
@@ -338,16 +342,7 @@ function buildPermutationTable(random) {
         else if (run.length) { if (run.length > 1) runs.push(run); run = []; }
       }
       if (run.length > 1) runs.push(run);
-      // One gentle local smoothing pass removes sample-scale kinks without
-      // thinning the contour family or changing the color-advection samples.
-      const smoothRuns = runs.map(run => run.map((point, i) => {
-        if (i === 0 || i === run.length - 1) return point;
-        const a = run[i - 1], b = run[i + 1];
-        const x = .125 * a.x + .75 * point.x + .125 * b.x;
-        const y = .125 * a.y + .75 * point.y + .125 * b.y;
-        return clear(x, y) ? { x, y, i: point.i } : point;
-      }));
-      tracks.push({ runs: smoothRuns, samples, pre, count, closed });
+      tracks.push({ runs, samples, pre, count, closed });
     }
 
     function render(travel) {
