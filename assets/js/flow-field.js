@@ -138,7 +138,15 @@ function buildPermutationTable(random) {
   const canvas = document.getElementById('field-curves');
   if (!canvas) return;
   const root = document.documentElement;
-  const W = 440, H = 218, SEED = 20117;
+  const W = 440, H = 218;
+  const DAY_MS = 86400000;
+  const FIRST_DAY = Math.floor(Date.UTC(2026, 11, 29) / DAY_MS);
+  // A curated rotation: each seed was reviewed in both themes.
+  const DAILY_SEEDS = [20117, 26437, 23567, 62039, 78031, 43829, 35987, 10459, 57371, 41113];
+  function dailySeed() {
+    const day = Math.floor(Date.now() / DAY_MS) - FIRST_DAY;
+    return DAILY_SEEDS[((day % DAILY_SEEDS.length) + DAILY_SEEDS.length) % DAILY_SEEDS.length];
+  }
   const FREQUENCY = 1.14, OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
   const EPS = 0.001;
   function rng(seed) {
@@ -147,7 +155,6 @@ function buildPermutationTable(random) {
       return seed / 4294967296;
     };
   }
-  const noise2D = createNoise2D(rng(SEED));
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const frames = 26, duration = 4800, step = W * 0.005;
@@ -163,11 +170,13 @@ function buildPermutationTable(random) {
     }
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     // Initial layout can notify both the resize observer and the first frame.
-    const drawKey = [width, height, ratio, root.dataset.theme, reducedMotion.matches].join(':');
+    const seed = dailySeed();
+    const drawKey = [width, height, ratio, root.dataset.theme, reducedMotion.matches, seed].join(':');
     if (drawKey === previousDraw) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     previousDraw = drawKey;
+    const noise2D = createNoise2D(rng(seed));
     cancelAnimationFrame(animation);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
@@ -385,5 +394,18 @@ function buildPermutationTable(random) {
   resize.observe(canvas);
   reducedMotion.addEventListener('change', queueDraw);
   new MutationObserver(queueDraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  // Refresh open tabs at the next UTC day boundary. A background tab may
+  // have its timers suspended, so recheck as soon as it becomes visible.
+  function scheduleNextDay() {
+    const delay = DAY_MS - Date.now() % DAY_MS + 50;
+    setTimeout(() => {
+      queueDraw();
+      scheduleNextDay();
+    }, delay);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) queueDraw();
+  });
+  scheduleNextDay();
   queueDraw();
 })();

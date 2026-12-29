@@ -1,5 +1,5 @@
 :root {
-  --field-base: #35333F;
+  --field-base: var(--card-fill);
   --field-ink-violet: #7109B6;
   --field-ink-blue: #4360ED;
   --field-ink-cyan: #4CC8EF;
