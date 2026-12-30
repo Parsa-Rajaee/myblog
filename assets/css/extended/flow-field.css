@@ -9,7 +9,6 @@
   --card-gap: clamp(.94rem, .87rem + 2.52vw, 3rem);
   --post-grid-columns: minmax(0, 1fr);
   --post-grid-gap: min(var(--card-gap), 1.5rem);
-  --post-card-bevel: 1.5rem;
 }
 
 body, :root body.list {
@@ -28,8 +27,6 @@ body:has(.post-grid) .header-nav {
   position: relative;
   min-inline-size: 0;
   isolation: isolate;
-  inline-size: 100%;
-  block-size: var(--home-field-card-height, auto);
   aspect-ratio: 440 / 218;
   margin-block: 1rem 1.25rem;
 }
@@ -37,13 +34,15 @@ body:has(.post-grid) .header-nav {
 #field-curves {
   display: block;
   inline-size: 100%;
-  block-size: 100%;
+  aspect-ratio: 440 / 218;
+  block-size: auto;
   background: var(--field-base);
   /* Bevel opposite corners without clipping the social links. */
+  --field-bevel: clamp(1rem, 6vw, 3rem);
   clip-path: polygon(
-    var(--post-card-bevel) 0, 100% 0,
-    100% calc(100% - var(--post-card-bevel)),
-    calc(100% - var(--post-card-bevel)) 100%, 0 100%, 0 var(--post-card-bevel)
+    var(--field-bevel) 0, 100% 0,
+    100% calc(100% - var(--field-bevel)),
+    calc(100% - var(--field-bevel)) 100%, 0 100%, 0 var(--field-bevel)
   );
   pointer-events: none;
 }
@@ -116,6 +115,7 @@ body:has(.post-grid) .header-nav {
 /* Match the reading-guide postcard's opposite diagonal bevels.
    Clip only the fill, leaving the content and keyboard focus rings intact. */
 .post-grid .post-entry::before {
+  --post-card-bevel: 1.5rem;
   clip-path: polygon(
     var(--post-card-bevel) 0, 100% 0,
     100% calc(100% - var(--post-card-bevel)),
@@ -207,8 +207,16 @@ body:has(.post-grid) .header-nav {
   background: none;
 }
 
-/* Only the layout inside each postcard changes on wider screens. */
+/* On desktop only, match the vector panel to the first postcard. */
 @media (min-width: 48rem) {
+  .home-field {
+    block-size: var(--home-field-card-height, auto);
+  }
+  #field-curves {
+    block-size: 100%;
+    --field-bevel: 1.5rem;
+  }
+
   .post-grid .post-entry {
     min-height: 0;
     flex-flow: row wrap;
