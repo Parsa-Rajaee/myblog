@@ -210,6 +210,7 @@ body:has(.post-grid) .header-nav {
 /* On desktop only, match the vector panel to the first postcard. */
 @media (min-width: 48rem) {
   .home-field {
+    inline-size: 100%;
     block-size: var(--home-field-card-height, auto);
   }
   #field-curves {
