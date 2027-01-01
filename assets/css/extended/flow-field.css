@@ -212,8 +212,11 @@ body:has(.post-grid) .header-nav {
   background: none;
 }
 
-/* Only the layout inside each postcard changes on wider screens. */
+/* On desktop, give the artwork a little more vertical space than a postcard. */
 @media (min-width: 48rem) {
+  .home-field { block-size: calc(var(--home-field-card-height) * 1.15); }
+
+  /* Keep the existing postcard layout. */
   .post-grid .post-entry {
     min-height: 0;
     flex-flow: row wrap;
