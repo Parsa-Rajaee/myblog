@@ -34,6 +34,11 @@ body:has(.post-grid) .header-nav {
   margin-block: 1rem 1.25rem;
 }
 
+/* The artwork alone is more compact on mobile; postcards are unchanged. */
+@media (width < 48rem) {
+  .home-field { block-size: calc(var(--home-field-card-height) * .85); }
+}
+
 #field-curves {
   display: block;
   inline-size: 100%;
