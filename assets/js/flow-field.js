@@ -141,7 +141,6 @@ function buildPermutationTable(random) {
   const W = 440;
   const panel = canvas.parentElement;
   const firstCard = document.querySelector('.post-grid .post-entry');
-  const desktop = window.matchMedia('(min-width: 48rem)');
   const DAY_MS = 86400000;
   const FIRST_DAY = Math.floor(Date.UTC(2026, 11, 29) / DAY_MS);
   // A curated rotation: each seed was reviewed in both themes.
@@ -170,9 +169,9 @@ function buildPermutationTable(random) {
   let previousDraw = '';
 
   function draw() {
-    // Desktop shares the first postcard's measured height as well as its width.
+    // The panel shares the first postcard's measured height as well as its width.
     // Measure after fonts and responsive layout settle; don't stretch a fixed raster.
-    if (desktop.matches && firstCard) {
+    if (firstCard) {
       const cardHeight = firstCard.getBoundingClientRect().height;
       if (cardHeight > 0) {
         const size = `${cardHeight}px`;
@@ -185,7 +184,7 @@ function buildPermutationTable(random) {
       previousDraw = '';
       return;
     }
-    const H = desktop.matches ? W * height / width : 218;
+    const H = W * height / width;
     const deviceRatio = window.devicePixelRatio || 1;
     // Native high-DPI resolution (or 2x on 1x screens for antialiasing).
     // Cap memory use at 4x without changing the exact curve paths.
@@ -399,7 +398,6 @@ function buildPermutationTable(random) {
   const resize = new ResizeObserver(queueDraw);
   resize.observe(canvas);
   if (firstCard) resize.observe(firstCard);
-  desktop.addEventListener('change', queueDraw);
   new MutationObserver(queueDraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   // Refresh open tabs at the next UTC day boundary. A background tab may
   // have its timers suspended, so recheck as soon as it becomes visible.
