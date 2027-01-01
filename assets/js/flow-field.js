@@ -183,13 +183,14 @@ function buildPermutationTable(random) {
       return;
     }
     const H = W * height / width;
+    const desktop = matchMedia('(min-width: 48rem)').matches;
     const deviceRatio = window.devicePixelRatio || 1;
     // Native high-DPI resolution (or 2x on 1x screens for antialiasing).
     // Cap memory use at 4x without changing the exact curve paths.
     const ratio = Math.min(Math.max(deviceRatio, 2), 4);
     // Initial layout can notify both the resize observer and the first frame.
     const seed = dailySeed();
-    const drawKey = [width, height, ratio, root.dataset.theme, seed].join(':');
+    const drawKey = [width, height, ratio, root.dataset.theme, seed, desktop].join(':');
     if (drawKey === previousDraw) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -267,8 +268,12 @@ function buildPermutationTable(random) {
       cellHigh[a] = Math.max(grid[a], grid[a + 1], grid[c], grid[c - 1]);
     }
     const contours = [];
+    const extraContours = [];
     const contourInterval = 0.043;
-    for (let level = Math.ceil(minimum / contourInterval) * contourInterval + 0.00001; level < maximum; level += contourInterval) {
+    const firstLevel = Math.ceil(minimum / contourInterval) * contourInterval + 0.00001;
+    const levelStep = desktop ? contourInterval / 2 : contourInterval;
+    for (let index = 0, level = firstLevel; level < maximum; index++, level += levelStep) {
+      const extraLevel = desktop && index % 2 === 1;
       const nodes = new Map(), links = [];
       function crossing(a, b) {
         const key = Math.min(a, b) * 2 + Number(Math.abs(a - b) !== 1);
@@ -313,10 +318,37 @@ function buildPermutationTable(random) {
           node = link.a === node ? link.b : link.a;
           points.push(node);
         }
-        if (points.length > 3) contours.push(points);
+        if (points.length > 3) (extraLevel ? extraContours : contours).push(points);
       }
       for (const node of nodes.values()) if (node.links.length === 1) trace(node);
       for (const link of links) if (!link.used) trace(link.a);
+    }
+
+    // Insert half-level contours only in spacious regions. A spatial
+    // index of original contour vertices prevents extra ink in tight bands.
+    if (desktop) {
+      const gap = 3.2, bucket = 4;
+      const bins = new Map();
+      const key = (x,y) => x + ',' + y;
+      for (const path of contours) for (const p of path) {
+        const k = key(Math.floor(p.x/bucket), Math.floor(p.y/bucket));
+        if (!bins.has(k)) bins.set(k, []);
+        bins.get(k).push(p);
+      }
+      function roomy(p) {
+        const x = Math.floor(p.x/bucket), y = Math.floor(p.y/bucket);
+        for (let j=-1;j<=1;j++) for(let i=-1;i<=1;i++) {
+          const points = bins.get(key(x+i,y+j));
+          if (points && points.some(q => (q.x-p.x)**2 + (q.y-p.y)**2 < gap**2)) return false;
+        }
+        return true;
+      }
+      for (const path of extraContours) {
+        let run = [];
+        function finish() { if(run.length > 9) contours.push(run); run=[]; }
+        for(const p of path) { if(roomy(p)) run.push(p); else finish(); }
+        finish();
+      }
     }
 
     // Sample the original color field upstream along each contour.
@@ -412,3 +444,4 @@ function buildPermutationTable(random) {
   scheduleNextDay();
   queueDraw();
 })();
+
