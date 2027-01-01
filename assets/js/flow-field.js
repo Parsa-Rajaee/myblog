@@ -149,13 +149,11 @@ function buildPermutationTable(random) {
     const day = Math.floor(Date.now() / DAY_MS) - FIRST_DAY;
     return DAILY_SEEDS[((day % DAILY_SEEDS.length) + DAILY_SEEDS.length) % DAILY_SEEDS.length];
   }
-  const FREQUENCY = 1.14, OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
+  const OCTAVES = 7, LACUNARITY = 1.6, PERSISTENCE = 0.5;
   // Curvature depends on second derivatives: fine noise contributes
   // disproportionately. Preserve the first three octaves exactly and
   // gently attenuate only the higher frequencies, without removing layers.
-  const CURVATURE_DAMPING = 0.82;
-  const octaveWeights = Array.from({ length: OCTAVES }, (_, i) =>
-    PERSISTENCE ** i * CURVATURE_DAMPING ** Math.max(0, i - 2));
+
   const EPS = 0.001;
   function rng(seed) {
     return () => {
@@ -183,13 +181,20 @@ function buildPermutationTable(random) {
       return;
     }
     const H = W * height / width;
+    // The shallow desktop panel needs more lateral structure and wider
+    // gaps between contours. Preserve all seven octaves and mobile geometry.
+    const desktop = matchMedia('(min-width: 48rem)').matches;
+    const FREQUENCY = desktop ? 1.42 : 1.14;
+    const CURVATURE_DAMPING = desktop ? 0.78 : 0.82;
+    const octaveWeights = Array.from({ length: OCTAVES }, (_, i) =>
+      PERSISTENCE ** i * CURVATURE_DAMPING ** Math.max(0, i - 2));
     const deviceRatio = window.devicePixelRatio || 1;
     // Native high-DPI resolution (or 2x on 1x screens for antialiasing).
     // Cap memory use at 4x without changing the exact curve paths.
     const ratio = Math.min(Math.max(deviceRatio, 2), 4);
     // Initial layout can notify both the resize observer and the first frame.
     const seed = dailySeed();
-    const drawKey = [width, height, ratio, root.dataset.theme, seed].join(':');
+    const drawKey = [width, height, ratio, root.dataset.theme, seed, desktop].join(':');
     if (drawKey === previousDraw) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -208,7 +213,7 @@ function buildPermutationTable(random) {
         '%, ' + colors[(j + 1) % colors.length] + ')';
     });
     // Crisp strokes over the original, unthinned curl-noise field.
-    ctx.lineWidth = root.dataset.theme === 'dark' ? 1.3 : 1.55;
+    ctx.lineWidth = root.dataset.theme === 'dark' ? (desktop ? 0.95 : 1.3) : (desktop ? 1.12 : 1.55);
     ctx.lineCap = 'square';
     ctx.lineJoin = 'bevel';
 
@@ -231,7 +236,8 @@ function buildPermutationTable(random) {
       }
       for (const [a, b] of icons) {
         const d2 = (x * W / FREQUENCY - a) ** 2 + (y * W / FREQUENCY - b) ** 2;
-        out += 0.58 * Math.exp(-d2 / (2 * 16 ** 2));
+        // A wider, weaker icon potential keeps neighboring contours distinct.
+        out += (desktop ? 0.28 : 0.58) * Math.exp(-d2 / (2 * (desktop ? 20 : 16) ** 2));
       }
       return out;
     }
@@ -267,7 +273,7 @@ function buildPermutationTable(random) {
       cellHigh[a] = Math.max(grid[a], grid[a + 1], grid[c], grid[c - 1]);
     }
     const contours = [];
-    const contourInterval = 0.043;
+    const contourInterval = desktop ? 0.062 : 0.043;
     for (let level = Math.ceil(minimum / contourInterval) * contourInterval + 0.00001; level < maximum; level += contourInterval) {
       const nodes = new Map(), links = [];
       function crossing(a, b) {
