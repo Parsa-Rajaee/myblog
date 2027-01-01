@@ -214,7 +214,7 @@ body:has(.post-grid) .header-nav {
 
 /* On desktop, give the artwork a little more vertical space than a postcard. */
 @media (min-width: 48rem) {
-  .home-field { block-size: calc(var(--home-field-card-height) * 1.15); }
+  .home-field { block-size: calc(var(--home-field-card-height) * 1.242); }
 
   /* Keep the existing postcard layout. */
   .post-grid .post-entry {
